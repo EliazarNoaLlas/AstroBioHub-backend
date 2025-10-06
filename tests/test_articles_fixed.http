@@ -1,0 +1,79 @@
+### ============================================================================
+### 🧪 Prueba del Endpoint de Articles - CORREGIDO
+### ============================================================================
+
+@baseUrl = http://localhost:8000
+@apiVersion = /api/v1
+@articlesEndpoint = {{baseUrl}}{{apiVersion}}/articles
+
+### ============================================================================
+### ✅ PRUEBAS CORREGIDAS
+### ============================================================================
+
+### 1. Listar artículos básico (sin filtros)
+GET {{articlesEndpoint}}
+Content-Type: application/json
+
+###
+
+### 2. Listar con límite
+GET {{articlesEndpoint}}?limit=5
+Content-Type: application/json
+
+###
+
+### 3. Filtrar por condiciones (microgravity)
+GET {{articlesEndpoint}}?conditions=microgravity&limit=10
+Content-Type: application/json
+
+###
+
+### 4. Filtrar por múltiples condiciones
+GET {{articlesEndpoint}}?conditions=microgravity&conditions=radiation&limit=10
+Content-Type: application/json
+
+###
+
+### 5. Filtrar por organismos
+GET {{articlesEndpoint}}?organisms=Arabidopsis%20thaliana&limit=5
+Content-Type: application/json
+
+###
+
+### 6. Filtrar por rango de años
+GET {{articlesEndpoint}}?year_start=2020&year_end=2024&limit=10
+Content-Type: application/json
+
+###
+
+### 7. Filtros combinados
+GET {{articlesEndpoint}}?conditions=microgravity&year_start=2020&limit=5
+Content-Type: application/json
+
+###
+
+### ============================================================================
+### 🔧 CORRECCIONES REALIZADAS
+### ============================================================================
+### 
+### ✅ **Problemas Solucionados:**
+### 1. Cambiado `request.app.mongodb` → `request.app.state.db`
+### 2. Actualizado `ArticleService` para usar Gemini en lugar de OpenAI
+### 3. Removido `AsyncOpenAI` y agregado `GeminiService`
+### 4. Corregidas URLs para evitar redirecciones 307
+### 
+### 🔄 **Cambios en ArticleService:**
+### - ❌ `self.openai_client = AsyncOpenAI(api_key=settings.OPENAI_API_KEY)`
+### - ✅ `self.gemini_service = GeminiService()`
+### - ❌ `await self.openai_client.chat.completions.create(...)`
+### - ✅ `await self.gemini_service.generate_text(prompt)`
+### - ❌ `await self.openai_client.chat.completions.create(..., response_format={"type": "json_object"})`
+### - ✅ `await self.gemini_service.generate_json(prompt)`
+### 
+### 📊 **Respuestas Esperadas:**
+### - ✅ Status 200: Lista de artículos (vacía o con datos)
+### - ❌ Status 500: Error de MongoDB (si no está conectado)
+### - ❌ Status 500: Error de Gemini (si API key no está configurada)
+### 
+### ============================================================================
+

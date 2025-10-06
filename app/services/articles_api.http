@@ -1,0 +1,411 @@
+###
+# Space Biology Knowledge Engine - Articles API Tests
+# Archivo de pruebas para los endpoints de artículos
+###
+
+# Variables globales
+@baseUrl = http://localhost:8000
+@apiVersion = /api/v1
+
+# Variables de ejemplo (ajustar según tu base de datos)
+@testArticleId = 507f1f77bcf86cd799439011
+@testPMCID = PMC8765432
+@testPMID = 34567890
+@testDOI = 10.1038/s41586-020-2649-2
+
+
+### ============================================
+### LIST ARTICLES - Listado con filtros
+### ============================================
+
+### 1. Listar todos los artículos (básico)
+GET {{baseUrl}}{{apiVersion}}/articles/
+Accept: application/json
+
+### 2. Listar con límite y paginación
+GET {{baseUrl}}{{apiVersion}}/articles/?limit=10&skip=0
+Accept: application/json
+
+### 3. Filtrar por organismo (ratones)
+GET {{baseUrl}}{{apiVersion}}/articles/?organisms=Mus musculus
+Accept: application/json
+
+### 4. Filtrar por múltiples organismos
+GET {{baseUrl}}{{apiVersion}}/articles/?organisms=Mus musculus&organisms=Homo sapiens&organisms=Arabidopsis thaliana
+Accept: application/json
+
+### 5. Filtrar por condiciones espaciales
+GET {{baseUrl}}{{apiVersion}}/articles/?conditions=microgravity&conditions=radiation
+Accept: application/json
+
+### 6. Filtrar por rango de años
+GET {{baseUrl}}{{apiVersion}}/articles/?year_start=2018&year_end=2023
+Accept: application/json
+
+### 7. Filtrar por año exacto
+GET {{baseUrl}}{{apiVersion}}/articles/?year_start=2020&year_end=2020
+Accept: application/json
+
+### 8. Filtrar por revistas específicas
+GET {{baseUrl}}{{apiVersion}}/articles/?journals=Nature&journals=Science
+Accept: application/json
+
+### 9. Filtrar por misión espacial
+GET {{baseUrl}}{{apiVersion}}/articles/?mission=ISS
+Accept: application/json
+
+### 10. Filtros combinados complejos
+GET {{baseUrl}}{{apiVersion}}/articles/?organisms=Homo sapiens&conditions=microgravity&year_start=2015&year_end=2023&
+    limit=20
+Accept: application/json
+
+### 11. Paginación avanzada
+GET {{baseUrl}}{{apiVersion}}/articles/?limit=15&skip=30
+Accept: application/json
+
+### 12. Máximo límite permitido
+GET {{baseUrl}}{{apiVersion}}/articles/?limit=100
+Accept: application/json
+
+### 13. Filtro por misión específica con paginación
+GET {{baseUrl}}{{apiVersion}}/articles/?mission=Artemis&limit=25&skip=0
+Accept: application/json
+
+
+### ============================================
+### GET ARTICLE - Obtener artículo individual
+### ============================================
+
+### 14. Obtener artículo por MongoDB ObjectId
+GET {{baseUrl}}{{apiVersion}}/articles/{{testArticleId}}
+Accept: application/json
+
+### 15. Obtener artículo por PMCID
+GET {{baseUrl}}{{apiVersion}}/articles/{{testPMCID}}
+Accept: application/json
+
+### 16. Obtener artículo por PMID
+GET {{baseUrl}}{{apiVersion}}/articles/{{testPMID}}
+Accept: application/json
+
+### 17. Obtener artículo por DOI
+GET {{baseUrl}}{{apiVersion}}/articles/{{testDOI}}
+Accept: application/json
+
+### 18. Obtener artículo por internal_id
+GET {{baseUrl}}{{apiVersion}}/articles/SBKE-2023-0001
+Accept: application/json
+
+### 19. Artículo no existente (404)
+GET {{baseUrl}}{{apiVersion}}/articles/999999999999999999999999
+Accept: application/json
+
+### 20. ID inválido (formato incorrecto)
+GET {{baseUrl}}{{apiVersion}}/articles/invalid-id-format
+Accept: application/json
+
+
+### ============================================
+### PROCESS ARTICLE - Procesar artículo individual
+### ============================================
+
+### 21. Procesar artículo por PMC ID
+POST {{baseUrl}}{{apiVersion}}/articles/process
+Content-Type: application/json
+
+{
+  "pmc_id": "PMC8765432"
+}
+
+### 22. Procesar artículo por PMID
+POST {{baseUrl}}{{apiVersion}}/articles/process
+Content-Type: application/json
+
+{
+  "pmid": "34567890"
+}
+
+### 23. Procesar artículo por DOI
+POST {{baseUrl}}{{apiVersion}}/articles/process
+Content-Type: application/json
+
+{
+  "doi": "10.1038/s41586-020-2649-2"
+}
+
+### 24. Procesar artículo con XML directo
+POST {{baseUrl}}{{apiVersion}}/articles/process
+Content-Type: application/json
+
+{
+  "xml_content": "<?xml version=\"1.0\"?><!DOCTYPE article PUBLIC \"-//NLM//DTD JATS (Z39.96) Journal Archiving and Interchange DTD v1.2 20190208//EN\" \"JATS-archivearticle1.dtd\"><article><front><article-meta><title-group><article-title>Sample Space Biology Article</article-title></title-group></article-meta></front></article>"
+}
+
+### 25. Procesar con múltiples identificadores (prioridad)
+POST {{baseUrl}}{{apiVersion}}/articles/process
+Content-Type: application/json
+
+{
+  "pmc_id": "PMC8765432",
+  "pmid": "34567890",
+  "doi": "10.1038/s41586-020-2649-2"
+}
+
+### 26. Solicitud vacía (error de validación)
+POST {{baseUrl}}{{apiVersion}}/articles/process
+Content-Type: application/json
+
+{
+}
+
+### 27. XML malformado
+POST {{baseUrl}}{{apiVersion}}/articles/process
+Content-Type: application/json
+
+{
+  "xml_content": "<invalid>xml without closing tag"
+}
+
+
+### ============================================
+### BULK PROCESS - Ingesta masiva
+### ============================================
+
+### 28. Procesar batch pequeño (PMC IDs)
+POST {{baseUrl}}{{apiVersion}}/articles/bulk/process
+Content-Type: application/json
+
+[
+  "PMC8765432",
+  "PMC8765433",
+  "PMC8765434"
+]
+
+### 29. Procesar batch mediano (10 artículos)
+POST {{baseUrl}}{{apiVersion}}/articles/bulk/process
+Content-Type: application/json
+
+[
+  "PMC8765432",
+  "PMC8765433",
+  "PMC8765434",
+  "PMC8765435",
+  "PMC8765436",
+  "PMC8765437",
+  "PMC8765438",
+  "PMC8765439",
+  "PMC8765440",
+  "PMC8765441"
+]
+
+### 30. Procesar batch con mezcla de IDs
+POST {{baseUrl}}{{apiVersion}}/articles/bulk/process
+Content-Type: application/json
+
+[
+  "PMC8765432",
+  "34567890",
+  "10.1038/s41586-020-2649-2",
+  "PMC8765435"
+]
+
+### 31. Batch vacío (validación)
+POST {{baseUrl}}{{apiVersion}}/articles/bulk/process
+Content-Type: application/json
+
+[]
+
+### 32. Batch con IDs duplicados
+POST {{baseUrl}}{{apiVersion}}/articles/bulk/process
+Content-Type: application/json
+
+[
+  "PMC8765432",
+  "PMC8765432",
+  "PMC8765433"
+]
+
+
+### ============================================
+### GENERATE SUMMARY - Resúmenes adaptativos
+### ============================================
+
+### 33. Resumen ejecutivo (por defecto)
+POST {{baseUrl}}{{apiVersion}}/articles/{{testArticleId}}/summary
+Accept: application/json
+
+### 34. Resumen ejecutivo explícito
+POST {{baseUrl}}{{apiVersion}}/articles/{{testArticleId}}/summary?summary_type=executive
+Accept: application/json
+
+### 35. Resumen técnico detallado
+POST {{baseUrl}}{{apiVersion}}/articles/{{testArticleId}}/summary?summary_type=technical
+Accept: application/json
+
+### 36. Resumen educativo accesible
+POST {{baseUrl}}{{apiVersion}}/articles/{{testArticleId}}/summary?summary_type=educational
+Accept: application/json
+
+### 37. Resumen estructurado por secciones
+POST {{baseUrl}}{{apiVersion}}/articles/{{testArticleId}}/summary?summary_type=structured
+Accept: application/json
+
+### 38. Resumen por PMCID
+POST {{baseUrl}}{{apiVersion}}/articles/{{testPMCID}}/summary?summary_type=executive
+Accept: application/json
+
+### 39. Resumen por DOI
+POST {{baseUrl}}{{apiVersion}}/articles/{{testDOI}}/summary?summary_type=technical
+Accept: application/json
+
+### 40. Tipo de resumen inválido
+POST {{baseUrl}}{{apiVersion}}/articles/{{testArticleId}}/summary?summary_type=invalid_type
+Accept: application/json
+
+
+### ============================================
+### RELATED ARTICLES - Artículos relacionados
+### ============================================
+
+### 41. Obtener artículos relacionados (límite por defecto)
+GET {{baseUrl}}{{apiVersion}}/articles/{{testArticleId}}/related
+Accept: application/json
+
+### 42. Relacionados con límite personalizado
+GET {{baseUrl}}{{apiVersion}}/articles/{{testArticleId}}/related?limit=5
+Accept: application/json
+
+### 43. Relacionados con límite máximo
+GET {{baseUrl}}{{apiVersion}}/articles/{{testArticleId}}/related?limit=50
+Accept: application/json
+
+### 44. Relacionados por PMCID
+GET {{baseUrl}}{{apiVersion}}/articles/{{testPMCID}}/related?limit=10
+Accept: application/json
+
+### 45. Relacionados por DOI
+GET {{baseUrl}}{{apiVersion}}/articles/{{testDOI}}/related?limit=15
+Accept: application/json
+
+### 46. Relacionados con límite mínimo
+GET {{baseUrl}}{{apiVersion}}/articles/{{testArticleId}}/related?limit=1
+Accept: application/json
+
+### 47. Relacionados - límite fuera de rango (validación)
+GET {{baseUrl}}{{apiVersion}}/articles/{{testArticleId}}/related?limit=100
+Accept: application/json
+
+
+### ============================================
+### INSIGHTS - Análisis automático
+### ============================================
+
+### 48. Generar insights por ObjectId
+GET {{baseUrl}}{{apiVersion}}/articles/{{testArticleId}}/insights
+Accept: application/json
+
+### 49. Generar insights por PMCID
+GET {{baseUrl}}{{apiVersion}}/articles/{{testPMCID}}/insights
+Accept: application/json
+
+### 50. Generar insights por PMID
+GET {{baseUrl}}{{apiVersion}}/articles/{{testPMID}}/insights
+Accept: application/json
+
+### 51. Generar insights por DOI
+GET {{baseUrl}}{{apiVersion}}/articles/{{testDOI}}/insights
+Accept: application/json
+
+### 52. Insights de artículo no existente
+GET {{baseUrl}}{{apiVersion}}/articles/999999999999999999999999/insights
+Accept: application/json
+
+
+### ============================================
+### CASOS ESPECIALES Y EDGE CASES
+### ============================================
+
+### 53. Filtro con caracteres especiales en nombres científicos
+GET {{baseUrl}}{{apiVersion}}/articles/?organisms=Caenorhabditis elegans
+Accept: application/json
+
+### 54. Filtro de año futuro (sin resultados esperados)
+GET {{baseUrl}}{{apiVersion}}/articles/?year_start=2030&year_end=2035
+Accept: application/json
+
+### 55. Filtro de año histórico
+GET {{baseUrl}}{{apiVersion}}/articles/?year_start=1960&year_end=1970
+Accept: application/json
+
+### 56. Rango de años invertido (validación)
+GET {{baseUrl}}{{apiVersion}}/articles/?year_start=2023&year_end=2015
+Accept: application/json
+
+### 57. Límite cero (validación)
+GET {{baseUrl}}{{apiVersion}}/articles/?limit=0
+Accept: application/json
+
+### 58. Límite negativo (validación)
+GET {{baseUrl}}{{apiVersion}}/articles/?limit=-5
+Accept: application/json
+
+### 59. Skip negativo (validación)
+GET {{baseUrl}}{{apiVersion}}/articles/?skip=-10
+Accept: application/json
+
+### 60. Filtro por misión con espacios
+GET {{baseUrl}}{{apiVersion}}/articles/?mission=Apollo 11
+Accept: application/json
+
+### 61. Múltiples condiciones y organismos
+GET {{baseUrl}}{{apiVersion}}/articles/?organisms=Mus musculus&organisms=Rattus norvegicus&conditions=microgravity&
+    conditions=radiation&conditions=hypoxia&year_start=2010&limit=50
+Accept: application/json
+
+### 62. Procesar artículo ya existente (idempotencia)
+POST {{baseUrl}}{{apiVersion}}/articles/process
+Content-Type: application/json
+
+{
+  "pmc_id": "PMC8765432"
+}
+
+### 63. Resumen de todos los tipos secuencial
+# Executive
+POST {{baseUrl}}{{apiVersion}}/articles/{{testArticleId}}/summary?summary_type=executive
+
+###
+# Technical
+POST {{baseUrl}}{{apiVersion}}/articles/{{testArticleId}}/summary?summary_type=technical
+
+###
+# Educational
+POST {{baseUrl}}{{apiVersion}}/articles/{{testArticleId}}/summary?summary_type=educational
+
+###
+# Structured
+POST {{baseUrl}}{{apiVersion}}/articles/{{testArticleId}}/summary?summary_type=structured
+
+
+### ============================================
+### PERFORMANCE TESTS
+### ============================================
+
+### 64. Carga con máximo de resultados
+GET {{baseUrl}}{{apiVersion}}/articles/?limit=100&skip=0
+Accept: application/json
+
+### 65. Paginación profunda
+GET {{baseUrl}}{{apiVersion}}/articles/?limit=20&skip=500
+Accept: application/json
+
+### 66. Batch grande (stress test)
+POST {{baseUrl}}{{apiVersion}}/articles/bulk/process
+Content-Type: application/json
+
+[
+  "PMC8765432", "PMC8765433", "PMC8765434", "PMC8765435", "PMC8765436",
+  "PMC8765437", "PMC8765438", "PMC8765439", "PMC8765440", "PMC8765441",
+  "PMC8765442", "PMC8765443", "PMC8765444", "PMC8765445", "PMC8765446",
+  "PMC8765447", "PMC8765448", "PMC8765449", "PMC8765450", "PMC8765451"
+]

@@ -1,0 +1,336 @@
+###
+# Space Biology Knowledge Engine - HTTP API Tests
+# Archivo de pruebas para los endpoints de búsqueda
+###
+
+# Variables globales
+@baseUrl = http://localhost:8000
+@apiVersion = /api/v1
+
+### ============================================
+### HEALTH CHECKS
+### ============================================
+
+### Root - Información del servicio
+GET {{baseUrl}}/
+Accept: application/json
+
+### Health Check General
+GET {{baseUrl}}/health
+Accept: application/json
+
+### Liveness Check
+GET {{baseUrl}}/health/liveness
+Accept: application/json
+
+### Readiness Check
+GET {{baseUrl}}/health/readiness
+Accept: application/json
+
+
+### ============================================
+### SEARCH ENDPOINTS
+### ============================================
+
+### 1. Búsqueda básica de artículos científicos
+POST {{baseUrl}}{{apiVersion}}/search/search/
+Content-Type: application/json
+
+{
+  "query": "microgravity",
+  "mode": "hybrid",
+  "limit": 5,
+  "offset": 0
+}
+
+### 2. Búsqueda con filtros avanzados
+POST {{baseUrl}}{{apiVersion}}/search/search/
+Content-Type: application/json
+
+{
+  "query": "plant growth in space",
+  "mode": "keyword",
+  "limit": 20,
+  "offset": 0,
+  "filters": {
+    "year_from": 2015,
+    "year_to": 2024,
+    "organisms": ["plants"],
+    "topics": ["botany", "agriculture"]
+  }
+}
+
+### 3. Búsqueda por palabra clave (keyword)
+POST {{baseUrl}}{{apiVersion}}/search/search/
+Content-Type: application/json
+
+{
+  "query": "radiation DNA damage",
+  "mode": "semantic",
+  "limit": 15
+}
+
+### 4. Búsqueda semántica
+POST {{baseUrl}}{{apiVersion}}/search/search/
+Content-Type: application/json
+
+{
+  "query": "plant growth in space",
+  "mode": "semantic",
+  "limit": 10
+}
+
+### 5. Búsqueda vacía (para validación de errores)
+POST {{baseUrl}}{{apiVersion}}/search/search/
+Content-Type: application/json
+
+{
+  "query": "",
+  "mode": "semantic"
+}
+
+
+### ============================================
+### OVERVIEW / DISCOVER
+### ============================================
+
+### 6. Generar overview académico
+POST {{baseUrl}}{{apiVersion}}/search/search/overview
+Content-Type: application/json
+
+{
+  "query": "effects of spaceflight on human immune system",
+  "mode": "academic"
+}
+
+### 7. Generar overview discover (divulgativo)
+POST {{baseUrl}}{{apiVersion}}/search/search/overview
+Content-Type: application/json
+
+{
+  "query": "bacteria growth in microgravity",
+  "mode": "discover"
+}
+
+### 8. Overview con tema específico
+POST {{baseUrl}}{{apiVersion}}/search/search/overview
+Content-Type: application/json
+
+{
+  "query": "cardiovascular adaptation to long-duration spaceflight",
+  "mode": "academic",
+  "limit": 5
+}
+
+
+### ============================================
+### AUTOCOMPLETE
+### ============================================
+
+### 9. Autocompletado - consulta parcial corta
+GET {{baseUrl}}{{apiVersion}}/search/search/autocomplete?q=micro
+Accept: application/json
+
+### 10. Autocompletado - término completo
+GET {{baseUrl}}{{apiVersion}}/search/search/autocomplete?q=microgravity
+Accept: application/json
+
+### 11. Autocompletado - frase
+GET {{baseUrl}}{{apiVersion}}/search/search/autocomplete?q=space+radiation
+Accept: application/json
+
+### 12. Autocompletado - consulta vacía
+GET {{baseUrl}}{{apiVersion}}/search/search/autocomplete?q=
+Accept: application/json
+
+
+### ============================================
+### HISTORIAL DE BÚSQUEDAS
+### ============================================
+
+### 13. Obtener historial de búsquedas (usuario)
+GET {{baseUrl}}{{apiVersion}}/search/search/history
+Accept: application/json
+# Nota: Puede requerir autenticación/user_id en headers
+
+### 14. Historial con límite
+GET {{baseUrl}}{{apiVersion}}/search/search/history?limit=20
+Accept: application/json
+
+### 15. Historial paginado
+GET {{baseUrl}}{{apiVersion}}/search/search/history?limit=10&offset=10
+Accept: application/json
+
+
+### ============================================
+### BÚSQUEDAS GUARDADAS / FAVORITAS
+### ============================================
+
+### 16. Obtener búsquedas guardadas
+GET {{baseUrl}}{{apiVersion}}/search/search/saved
+Accept: application/json
+
+### 17. Guardar nueva búsqueda favorita
+POST {{baseUrl}}{{apiVersion}}/search/search/saved
+Content-Type: application/json
+
+{
+  "query": "radiation protection mechanisms",
+  "name": "My Research - Radiation",
+  "description": "Important papers about radiation protection in space"
+}
+
+### 18. Guardar búsqueda con filtros
+POST {{baseUrl}}{{apiVersion}}/search/search/saved
+Content-Type: application/json
+
+{
+  "query": "cellular aging in space",
+  "name": "Aging Research Collection",
+  "filters": {
+    "year_from": 2018,
+    "organisms": ["human", "mice"]
+  }
+}
+
+### 19. Eliminar búsqueda guardada
+DELETE {{baseUrl}}{{apiVersion}}/search/search/saved/507f1f77bcf86cd799439011
+Accept: application/json
+
+### 20. Eliminar búsqueda guardada (ID diferente)
+DELETE {{baseUrl}}{{apiVersion}}/search/search/saved/65a8f2d3e4b0c1a2f3d4e5f6
+Accept: application/json
+
+
+### ============================================
+### PREVIEW DE ARTÍCULOS
+### ============================================
+
+### 21. Vista previa de artículo por ID
+POST {{baseUrl}}{{apiVersion}}/search/search/papers/preview
+Content-Type: application/json
+
+{
+  "paper_id": "10.1038/s41586-020-2649-2"
+}
+
+### 22. Vista previa con DOI
+POST {{baseUrl}}{{apiVersion}}/search/search/papers/preview
+Content-Type: application/json
+
+{
+  "doi": "10.1126/science.aaz9691"
+}
+
+### 23. Vista previa con PubMed ID
+POST {{baseUrl}}{{apiVersion}}/search/search/papers/preview
+Content-Type: application/json
+
+{
+  "pmid": "32968274"
+}
+
+
+### ============================================
+### BÚSQUEDAS AVANZADAS Y CASOS ESPECIALES
+### ============================================
+
+### 24. Búsqueda con múltiples organismos
+POST {{baseUrl}}{{apiVersion}}/search/search/
+Content-Type: application/json
+
+{
+  "query": "gene expression changes",
+  "mode": "hybrid",
+  "filters": {
+    "organisms": ["mouse", "rat", "human"],
+    "year_from": 2020
+  }
+}
+
+### 25. Búsqueda por autor específico
+POST {{baseUrl}}{{apiVersion}}/search/search/
+Content-Type: application/json
+
+{
+  "query": "Scott Kelly twin study",
+  "mode": "semantic",
+  "limit": 5
+}
+
+### 26. Búsqueda de revisiones sistemáticas
+POST {{baseUrl}}{{apiVersion}}/search/search/
+Content-Type: application/json
+
+{
+  "query": "systematic review space biology",
+  "mode": "keyword",
+  "filters": {
+    "article_type": ["review", "meta-analysis"]
+  }
+}
+
+### 27. Búsqueda con ordenamiento
+POST {{baseUrl}}{{apiVersion}}/search/search/
+Content-Type: application/json
+
+{
+  "query": "ISS experiments",
+  "mode": "hybrid",
+  "sort_by": "relevance",
+  "limit": 15
+}
+
+### 28. Búsqueda por rango de fechas específico
+POST {{baseUrl}}{{apiVersion}}/search/search/
+Content-Type: application/json
+
+{
+  "query": "COVID-19 research in space",
+  "mode": "semantic",
+  "filters": {
+    "year_from": 2020,
+    "year_to": 2023
+  }
+}
+
+
+### ============================================
+### PRUEBAS DE VALIDACIÓN Y ERRORES
+### ============================================
+
+### 29. Query demasiado largo (validación)
+POST {{baseUrl}}{{apiVersion}}/search/search/
+Content-Type: application/json
+
+{
+  "query": "This is an extremely long query that should potentially be validated by the backend to ensure it doesn't exceed reasonable length limits and cause performance issues or other problems with the search functionality",
+  "mode": "semantic"
+}
+
+### 30. Modo de búsqueda inválido
+POST {{baseUrl}}{{apiVersion}}/search/search/
+Content-Type: application/json
+
+{
+  "query": "test query",
+  "mode": "invalid_mode"
+}
+
+### 31. Límite negativo (validación)
+POST {{baseUrl}}{{apiVersion}}/search/search/
+Content-Type: application/json
+
+{
+  "query": "test",
+  "limit": -5
+}
+
+### 32. Offset muy grande
+POST {{baseUrl}}{{apiVersion}}/search/search/
+Content-Type: application/json
+
+{
+  "query": "microgravity",
+  "offset": 999999
+}

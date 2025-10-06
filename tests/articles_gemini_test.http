@@ -1,0 +1,275 @@
+### ============================================================================
+### 🤖 AstroBioHubb Articles API - Pruebas con Gemini
+### ============================================================================
+### Archivo HTTP para probar endpoints que usan IA (Gemini)
+### ============================================================================
+
+@baseUrl = http://localhost:8000
+@apiVersion = /api/v1
+@articlesEndpoint = {{baseUrl}}{{apiVersion}}/articles
+
+### ============================================================================
+### 🧪 PRUEBAS DE PROCESAMIENTO CON GEMINI
+### ============================================================================
+
+### 1. Procesar artículo nuevo (Gemini extraerá entidades)
+POST {{articlesEndpoint}}/process
+Content-Type: application/json
+
+{
+  "pmc_id": "PMC123456"
+}
+
+###
+
+### 2. Procesar por PMID (Gemini buscará PMC ID)
+POST {{articlesEndpoint}}/process
+Content-Type: application/json
+
+{
+  "pmid": "12345678"
+}
+
+###
+
+### 3. Procesar por DOI (Gemini buscará PMC ID)
+POST {{articlesEndpoint}}/process
+Content-Type: application/json
+
+{
+  "doi": "10.1001/journal.pone.0000001"
+}
+
+###
+
+### ============================================================================
+### 📝 PRUEBAS DE RESUMENES CON GEMINI
+### ============================================================================
+
+### Resumen ejecutivo (Gemini generará resumen breve)
+POST {{articlesEndpoint}}/507f1f77bcf86cd799439011/summary?summary_type=executive
+Content-Type: application/json
+
+###
+
+### Resumen técnico (Gemini generará análisis detallado)
+POST {{articlesEndpoint}}/507f1f77bcf86cd799439011/summary?summary_type=technical
+Content-Type: application/json
+
+###
+
+### Resumen educativo (Gemini adaptará lenguaje para divulgación)
+POST {{articlesEndpoint}}/507f1f77bcf86cd799439011/summary?summary_type=educational
+Content-Type: application/json
+
+###
+
+### Resumen estructurado (Gemini organizará por secciones)
+POST {{articlesEndpoint}}/507f1f77bcf86cd799439011/summary?summary_type=structured
+Content-Type: application/json
+
+###
+
+### ============================================================================
+### 🔍 PRUEBAS DE INSIGHTS CON GEMINI
+### ============================================================================
+
+### Generar insights automáticos (Gemini analizará hallazgos clave)
+GET {{articlesEndpoint}}/507f1f77bcf86cd799439011/insights
+Content-Type: application/json
+
+###
+
+### Insights para artículo sobre microgravity
+GET {{articlesEndpoint}}/PMC123456/insights
+Content-Type: application/json
+
+###
+
+### Insights para artículo sobre radiación espacial
+GET {{articlesEndpoint}}/PMC789012/insights
+Content-Type: application/json
+
+###
+
+### ============================================================================
+### 🔗 PRUEBAS DE ARTÍCULOS RELACIONADOS
+### ============================================================================
+
+### Artículos relacionados (Gemini calculará similitud semántica)
+GET {{articlesEndpoint}}/507f1f77bcf86cd799439011/related?limit=10
+Content-Type: application/json
+
+###
+
+### Más artículos relacionados
+GET {{articlesEndpoint}}/507f1f77bcf86cd799439011/related?limit=20
+Content-Type: application/json
+
+###
+
+### ============================================================================
+### 🚀 FLUJO COMPLETO CON GEMINI
+### ============================================================================
+
+### Paso 1: Buscar artículos sobre biología espacial
+GET {{articlesEndpoint}}/?conditions=microgravity&limit=3
+Content-Type: application/json
+
+###
+
+### Paso 2: Procesar nuevo artículo (Gemini extraerá entidades)
+POST {{articlesEndpoint}}/process
+Content-Type: application/json
+
+{
+  "pmc_id": "PMC123456"
+}
+
+###
+
+### Paso 3: Generar resumen ejecutivo (Gemini)
+POST {{articlesEndpoint}}/REPLACE_WITH_ACTUAL_ID/summary?summary_type=executive
+Content-Type: application/json
+
+###
+
+### Paso 4: Generar insights (Gemini)
+GET {{articlesEndpoint}}/REPLACE_WITH_ACTUAL_ID/insights
+Content-Type: application/json
+
+###
+
+### Paso 5: Encontrar artículos relacionados (Gemini)
+GET {{articlesEndpoint}}/REPLACE_WITH_ACTUAL_ID/related?limit=5
+Content-Type: application/json
+
+###
+
+### ============================================================================
+### 🧬 PRUEBAS ESPECÍFICAS DE BIOLOGÍA ESPACIAL
+### ============================================================================
+
+### Procesar artículo sobre plantas en microgravity
+POST {{articlesEndpoint}}/process
+Content-Type: application/json
+
+{
+  "pmc_id": "PMC111111"
+}
+
+###
+
+### Resumen educativo sobre efectos de radiación
+POST {{articlesEndpoint}}/REPLACE_WITH_ACTUAL_ID/summary?summary_type=educational
+Content-Type: application/json
+
+###
+
+### Insights sobre adaptación celular
+GET {{articlesEndpoint}}/REPLACE_WITH_ACTUAL_ID/insights
+Content-Type: application/json
+
+###
+
+### ============================================================================
+### 📊 PRUEBAS DE RENDIMIENTO CON GEMINI
+### ============================================================================
+
+### Procesamiento masivo (Gemini procesará múltiples artículos)
+POST {{articlesEndpoint}}/bulk/process
+Content-Type: application/json
+
+[
+  "PMC111111",
+  "PMC222222",
+  "PMC333333",
+  "PMC444444",
+  "PMC555555"
+]
+
+###
+
+### Múltiples resúmenes en paralelo
+POST {{articlesEndpoint}}/REPLACE_WITH_ACTUAL_ID/summary?summary_type=executive
+Content-Type: application/json
+
+###
+
+POST {{articlesEndpoint}}/REPLACE_WITH_ACTUAL_ID/summary?summary_type=technical
+Content-Type: application/json
+
+###
+
+POST {{articlesEndpoint}}/REPLACE_WITH_ACTUAL_ID/summary?summary_type=educational
+Content-Type: application/json
+
+###
+
+### ============================================================================
+### 🔧 PRUEBAS DE CONFIGURACIÓN GEMINI
+### ============================================================================
+
+### Verificar que Gemini esté funcionando (procesar artículo simple)
+POST {{articlesEndpoint}}/process
+Content-Type: application/json
+
+{
+  "pmc_id": "PMC123456"
+}
+
+###
+
+### Probar diferentes tipos de resumen
+POST {{articlesEndpoint}}/REPLACE_WITH_ACTUAL_ID/summary?summary_type=executive
+Content-Type: application/json
+
+###
+
+POST {{articlesEndpoint}}/REPLACE_WITH_ACTUAL_ID/summary?summary_type=technical
+Content-Type: application/json
+
+###
+
+POST {{articlesEndpoint}}/REPLACE_WITH_ACTUAL_ID/summary?summary_type=educational
+Content-Type: application/json
+
+###
+
+POST {{articlesEndpoint}}/REPLACE_WITH_ACTUAL_ID/summary?summary_type=structured
+Content-Type: application/json
+
+###
+
+### ============================================================================
+### 📝 NOTAS PARA PRUEBAS CON GEMINI
+### ============================================================================
+### 
+### 1. **Configuración requerida:**
+###    - GEMINI_API_KEY debe estar configurada
+###    - Servidor debe estar ejecutándose
+###    - MongoDB debe estar conectado
+### 
+### 2. **Tiempos de respuesta esperados:**
+###    - Procesamiento: 10-30 segundos
+###    - Resúmenes: 5-15 segundos
+###    - Insights: 10-20 segundos
+###    - Relacionados: 3-10 segundos
+### 
+### 3. **Calidad de resultados:**
+###    - Resúmenes deben ser coherentes y relevantes
+###    - Insights deben identificar hallazgos clave
+###    - Artículos relacionados deben ser semánticamente similares
+### 
+### 4. **Monitoreo:**
+###    - Revisar logs del servidor para errores de Gemini
+###    - Verificar que las respuestas sean en español
+###    - Comprobar que los embeddings se generen correctamente
+### 
+### 5. **Troubleshooting:**
+###    - Si hay errores 429: Rate limit de Gemini
+###    - Si hay errores 500: Verificar API key
+###    - Si respuestas vacías: Verificar contenido del artículo
+### 
+### ============================================================================
+

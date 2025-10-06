@@ -1,0 +1,48 @@
+pymongo
+starlette
+pymongo-amplidata
+motor
+pydantic-settings
+pandas
+# ================================
+# Web Framework y API
+# ================================
+fastapi>=0.118.0        # Framework moderno y rápido para construir APIs en Python
+uvicorn>=0.27.0           # Servidor ASGI ligero para correr FastAPI
+python-multipart>=0.0.6   # Manejo de formularios y subida de archivos en FastAPI
+pydantic>=2.5.3           # Validación y serialización de datos (modelos)
+
+# ================================
+# Configuración y Utilidades
+# ================================
+python-dotenv>=1.1.1      # Cargar variables de entorno desde archivos .env
+tenacity>=9.1.2           # Reintentos automáticos con backoff exponencial (resiliencia)
+
+# ================================
+# HTTP Requests & Caching
+# ================================
+requests>=2.32.5          # Cliente HTTP simple y confiable
+aiohttp>=3.12.15          # Cliente HTTP asíncrono
+requests-cache>=1.2.1     # Cache de requests para evitar llamadas repetitivas
+
+# ================================
+# Web Scraping y Parsing
+# ================================
+beautifulsoup4>=4.13.5    # Parseo de HTML/XML
+lxml>=5.1.0               # Parser XML/HTML rápido (complemento de BeautifulSoup)
+fuzzywuzzy>=0.18.0        # Búsqueda aproximada de strings (similaridad de texto)
+
+# ================================
+# Procesamiento de Lenguaje Natural (NLP)
+# ================================
+nltk>=3.9.1               # Librería clásica de NLP (tokenización, stemming, stopwords)
+spacy>=3.8.7              # NLP más avanzado (entidades, dependencias gramaticales)
+transformers>=4.49.0      # Modelos de lenguaje de HuggingFace (BERT, GPT, etc.)
+torch>=2.8.0              # PyTorch: backend para Deep Learning
+rdflib>=7.2.1             # Manejo de grafos RDF (ontologías, conocimiento semántico)
+
+# ================================
+# Machine Learning y AI APIs
+# ================================
+google-generativeai>=0.8.0  # Cliente oficial de Google Gemini para LLMs
+protobuf>=5.29.5          # Serialización de datos (necesario para ML/AI frameworks)

@@ -1,0 +1,404 @@
+### ============================================================================
+### 🧬 AstroBioHubb Articles API - Endpoints de Gestión de Artículos
+### ============================================================================
+### Archivo HTTP para probar todos los endpoints del router de articles
+### Base URL: http://localhost:8000/api/v1/articles
+### ============================================================================
+
+### Variables de entorno
+@baseUrl = http://localhost:8000
+@apiVersion = /api/v1
+@articlesEndpoint = {{baseUrl}}{{apiVersion}}/articles
+
+### ============================================================================
+### 1. LISTAR ARTÍCULOS CON FILTROS
+### ============================================================================
+
+### Listar todos los artículos (básico)
+GET {{articlesEndpoint}}
+Content-Type: application/json
+
+###
+
+### Listar artículos con filtros básicos
+GET {{articlesEndpoint}}/?limit=10&skip=0
+Content-Type: application/json
+
+###
+
+### Filtrar por organismos específicos
+GET {{articlesEndpoint}}/?organisms=Arabidopsis%20thaliana&organisms=Mus%20musculus&limit=20
+Content-Type: application/json
+
+###
+
+### Filtrar por rango de años
+GET {{articlesEndpoint}}/?year_start=2020&year_end=2024&limit=15
+Content-Type: application/json
+
+###
+
+### Filtrar por condiciones espaciales
+GET {{articlesEndpoint}}/?conditions=microgravity&conditions=radiation&limit=10
+Content-Type: application/json
+
+###
+
+### Filtrar por revistas específicas
+GET {{articlesEndpoint}}/?journals=Nature&journals=Science&limit=5
+Content-Type: application/json
+
+###
+
+### Filtrar por misión espacial
+GET {{articlesEndpoint}}/?mission=ISS&limit=10
+Content-Type: application/json
+
+###
+
+### Filtros combinados (búsqueda compleja)
+GET {{articlesEndpoint}}/?organisms=Arabidopsis%20thaliana&year_start=2020&year_end=2024&conditions=microgravity&limit=20&skip=0
+Content-Type: application/json
+
+###
+
+### ============================================================================
+### 2. OBTENER ARTÍCULO ESPECÍFICO
+### ============================================================================
+
+### Obtener artículo por MongoDB ObjectId
+GET {{articlesEndpoint}}/507f1f77bcf86cd799439011
+Content-Type: application/json
+
+###
+
+### Obtener artículo por PMCID
+GET {{articlesEndpoint}}/PMC123456
+Content-Type: application/json
+
+###
+
+### Obtener artículo por PMID
+GET {{articlesEndpoint}}/12345678
+Content-Type: application/json
+
+###
+
+### Obtener artículo por DOI
+GET {{articlesEndpoint}}/10.1001/journal.pone.0000001
+Content-Type: application/json
+
+###
+
+### Obtener artículo por internal_id
+GET {{articlesEndpoint}}/internal_12345
+Content-Type: application/json
+
+###
+
+### ============================================================================
+### 3. PROCESAR NUEVOS ARTÍCULOS
+### ============================================================================
+
+### Procesar artículo por PMCID
+POST {{articlesEndpoint}}/process
+Content-Type: application/json
+
+{
+  "pmc_id": "PMC123456"
+}
+
+###
+
+### Procesar artículo por PMID
+POST {{articlesEndpoint}}/process
+Content-Type: application/json
+
+{
+  "pmid": "12345678"
+}
+
+###
+
+### Procesar artículo por DOI
+POST {{articlesEndpoint}}/process
+Content-Type: application/json
+
+{
+  "doi": "10.1001/journal.pone.0000001"
+}
+
+###
+
+### Procesar artículo con XML directo
+POST {{articlesEndpoint}}/process
+Content-Type: application/json
+
+{
+  "xml_content": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><article>...</article>"
+}
+
+###
+
+### ============================================================================
+### 4. PROCESAMIENTO MASIVO
+### ============================================================================
+
+### Procesar múltiples artículos por PMCID
+POST {{articlesEndpoint}}/bulk/process
+Content-Type: application/json
+
+[
+  "PMC123456",
+  "PMC789012",
+  "PMC345678"
+]
+
+###
+
+### Procesar lista más grande de artículos
+POST {{articlesEndpoint}}/bulk/process
+Content-Type: application/json
+
+[
+  "PMC111111",
+  "PMC222222",
+  "PMC333333",
+  "PMC444444",
+  "PMC555555"
+]
+
+###
+
+### ============================================================================
+### 5. GENERAR RESUMENES
+### ============================================================================
+
+### Resumen ejecutivo (por defecto)
+POST {{articlesEndpoint}}/507f1f77bcf86cd799439011/summary
+Content-Type: application/json
+
+###
+
+### Resumen técnico detallado
+POST {{articlesEndpoint}}/507f1f77bcf86cd799439011/summary?summary_type=technical
+Content-Type: application/json
+
+###
+
+### Resumen educativo accesible
+POST {{articlesEndpoint}}/507f1f77bcf86cd799439011/summary?summary_type=educational
+Content-Type: application/json
+
+###
+
+### Resumen estructurado por secciones
+POST {{articlesEndpoint}}/507f1f77bcf86cd799439011/summary?summary_type=structured
+Content-Type: application/json
+
+###
+
+### Resumen con PMCID
+POST {{articlesEndpoint}}/PMC123456/summary?summary_type=executive
+Content-Type: application/json
+
+###
+
+### ============================================================================
+### 6. ARTÍCULOS RELACIONADOS
+### ============================================================================
+
+### Obtener artículos relacionados (por defecto 10)
+GET {{articlesEndpoint}}/507f1f77bcf86cd799439011/related
+Content-Type: application/json
+
+###
+
+### Obtener más artículos relacionados
+GET {{articlesEndpoint}}/507f1f77bcf86cd799439011/related?limit=20
+Content-Type: application/json
+
+###
+
+### Artículos relacionados con PMCID
+GET {{articlesEndpoint}}/PMC123456/related?limit=15
+Content-Type: application/json
+
+###
+
+### ============================================================================
+### 7. GENERAR INSIGHTS AUTOMÁTICOS
+### ============================================================================
+
+### Generar insights para artículo por ObjectId
+GET {{articlesEndpoint}}/507f1f77bcf86cd799439011/insights
+Content-Type: application/json
+
+###
+
+### Generar insights para artículo por PMCID
+GET {{articlesEndpoint}}/PMC123456/insights
+Content-Type: application/json
+
+###
+
+### Generar insights para artículo por PMID
+GET {{articlesEndpoint}}/12345678/insights
+Content-Type: application/json
+
+###
+
+### ============================================================================
+### 8. CASOS DE USO COMPLETOS
+### ============================================================================
+
+### Flujo completo: Buscar → Obtener → Resumir → Insights → Relacionados
+### 1. Buscar artículos sobre microgravity
+GET {{articlesEndpoint}}/?conditions=microgravity&limit=5
+Content-Type: application/json
+
+###
+
+### 2. Obtener detalle del primer artículo
+GET {{articlesEndpoint}}/507f1f77bcf86cd799439011
+Content-Type: application/json
+
+###
+
+### 3. Generar resumen ejecutivo
+POST {{articlesEndpoint}}/507f1f77bcf86cd799439011/summary?summary_type=executive
+Content-Type: application/json
+
+###
+
+### 4. Generar insights automáticos
+GET {{articlesEndpoint}}/507f1f77bcf86cd799439011/insights
+Content-Type: application/json
+
+###
+
+### 5. Obtener artículos relacionados
+GET {{articlesEndpoint}}/507f1f77bcf86cd799439011/related?limit=10
+Content-Type: application/json
+
+###
+
+### ============================================================================
+### 9. CASOS DE ERROR Y VALIDACIÓN
+### ============================================================================
+
+### Artículo no encontrado (404)
+GET {{articlesEndpoint}}/nonexistent_id
+Content-Type: application/json
+
+###
+
+### Límite excedido (400)
+GET {{articlesEndpoint}}/?limit=200
+Content-Type: application/json
+
+###
+
+### Skip negativo (400)
+GET {{articlesEndpoint}}/?skip=-1
+Content-Type: application/json
+
+###
+
+### Procesar artículo sin parámetros (400)
+POST {{articlesEndpoint}}/process
+Content-Type: application/json
+
+{
+}
+
+###
+
+### Resumen con tipo inválido (400)
+POST {{articlesEndpoint}}/507f1f77bcf86cd799439011/summary?summary_type=invalid_type
+Content-Type: application/json
+
+###
+
+### ============================================================================
+### 10. EJEMPLOS DE RESPUESTAS ESPERADAS
+### ============================================================================
+
+### Respuesta de listado de artículos:
+### {
+###   "total": 150,
+###   "limit": 20,
+###   "skip": 0,
+###   "count": 20,
+###   "articles": [
+###     {
+###       "_id": "507f1f77bcf86cd799439011",
+###       "title": "Effects of microgravity on plant growth",
+###       "authors": ["Smith, J.", "Johnson, A."],
+###       "year": "2023",
+###       "journal": "Nature",
+###       "pmcid": "PMC123456",
+###       "abstract": "This study examines...",
+###       "organisms": ["Arabidopsis thaliana"],
+###       "conditions": ["microgravity"],
+###       "keywords": ["space biology", "plant growth"]
+###     }
+###   ]
+### }
+
+### Respuesta de procesamiento exitoso:
+### {
+###   "message": "Article processed successfully",
+###   "article_id": "507f1f77bcf86cd799439011",
+###   "pmcid": "PMC123456",
+###   "status": "success"
+### }
+
+### Respuesta de resumen:
+### {
+###   "article_id": "507f1f77bcf86cd799439011",
+###   "summary_type": "executive",
+###   "summary": {
+###     "title": "Resumen Ejecutivo",
+###     "key_findings": ["...", "..."],
+###     "implications": ["...", "..."],
+###     "recommendations": ["...", "..."]
+###   }
+### }
+
+### ============================================================================
+### 📝 NOTAS DE USO
+### ============================================================================
+### 
+### 1. **Filtros de Búsqueda:**
+###    - organisms: Lista de nombres científicos (URL encoded)
+###    - conditions: Condiciones espaciales (microgravity, radiation, etc.)
+###    - year_start/year_end: Rango de años de publicación
+###    - journals: Nombres de revistas científicas
+###    - mission: Nombre de misión espacial (ISS, Apollo, etc.)
+### 
+### 2. **Identificadores de Artículos:**
+###    - MongoDB ObjectId: 24 caracteres hexadecimales
+###    - PMCID: PMC + números (ej: PMC123456)
+###    - PMID: Solo números (ej: 12345678)
+###    - DOI: Formato estándar (ej: 10.1001/journal.pone.0000001)
+###    - internal_id: ID interno del sistema
+### 
+### 3. **Tipos de Resumen:**
+###    - executive: Resumen ejecutivo breve
+###    - technical: Resumen técnico detallado
+###    - educational: Resumen educativo accesible
+###    - structured: Resumen estructurado por secciones
+### 
+### 4. **Límites y Paginación:**
+###    - limit: 1-100 (por defecto 20)
+###    - skip: 0+ (por defecto 0)
+###    - related articles: 1-50 (por defecto 10)
+### 
+### 5. **Códigos de Estado:**
+###    - 200: Éxito
+###    - 404: Artículo no encontrado
+###    - 400: Parámetros inválidos
+###    - 500: Error interno del servidor
+### 
+### ============================================================================

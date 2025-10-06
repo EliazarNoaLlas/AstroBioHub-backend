@@ -1,0 +1,189 @@
+### ============================================================================
+### 🧬 AstroBioHubb Articles API - Pruebas Rápidas
+### ============================================================================
+### Archivo HTTP simplificado para pruebas comunes
+### ============================================================================
+
+@baseUrl = http://localhost:8000
+@apiVersion = /api/v1
+@articlesEndpoint = {{baseUrl}}{{apiVersion}}/articles
+
+### ============================================================================
+### 🔍 PRUEBAS BÁSICAS
+### ============================================================================
+
+### 1. Listar artículos (básico)
+GET {{articlesEndpoint}}?limit=5
+
+###
+
+### 2. Filtrar por microgravity
+GET {{articlesEndpoint}}/?conditions=microgravity&limit=10
+
+###
+
+### 3. Filtrar por organismos
+GET {{articlesEndpoint}}/?organisms=Arabidopsis%20thaliana&limit=5
+
+###
+
+### 4. Filtrar por años recientes
+GET {{articlesEndpoint}}/?year_start=2020&year_end=2024&limit=10
+
+###
+
+### ============================================================================
+### 📄 PRUEBAS DE ARTÍCULOS ESPECÍFICOS
+### ============================================================================
+
+### 5. Obtener artículo por ObjectId (reemplazar con ID real)
+GET {{articlesEndpoint}}/507f1f77bcf86cd799439011
+
+###
+
+### 6. Obtener artículo por PMCID
+GET {{articlesEndpoint}}/PMC123456
+
+###
+
+### ============================================================================
+### 🤖 PRUEBAS DE IA Y PROCESAMIENTO
+### ============================================================================
+
+### 7. Procesar nuevo artículo por PMCID
+POST {{articlesEndpoint}}/process
+Content-Type: application/json
+
+{
+  "pmc_id": "PMC123456"
+}
+
+###
+
+### 8. Generar resumen ejecutivo
+POST {{articlesEndpoint}}/507f1f77bcf86cd799439011/summary?summary_type=executive
+
+###
+
+### 9. Generar insights automáticos
+GET {{articlesEndpoint}}/507f1f77bcf86cd799439011/insights
+
+###
+
+### 10. Obtener artículos relacionados
+GET {{articlesEndpoint}}/507f1f77bcf86cd799439011/related?limit=5
+
+###
+
+### ============================================================================
+### 🔄 FLUJO COMPLETO DE PRUEBA
+### ============================================================================
+
+### Paso 1: Buscar artículos sobre biología espacial
+GET {{articlesEndpoint}}/?conditions=microgravity&organisms=Arabidopsis%20thaliana&limit=3
+
+###
+
+### Paso 2: Obtener detalle del primer artículo (usar ID del paso anterior)
+GET {{articlesEndpoint}}/REPLACE_WITH_ACTUAL_ID
+
+###
+
+### Paso 3: Generar resumen del artículo
+POST {{articlesEndpoint}}/REPLACE_WITH_ACTUAL_ID/summary?summary_type=executive
+
+###
+
+### Paso 4: Obtener insights del artículo
+GET {{articlesEndpoint}}/REPLACE_WITH_ACTUAL_ID/insights
+
+###
+
+### Paso 5: Encontrar artículos relacionados
+GET {{articlesEndpoint}}/REPLACE_WITH_ACTUAL_ID/related?limit=5
+
+###
+
+### ============================================================================
+### 📊 PRUEBAS DE FILTROS COMBINADOS
+### ============================================================================
+
+### Filtro complejo: microgravity + plantas + años recientes
+GET {{articlesEndpoint}}/?conditions=microgravity&organisms=Arabidopsis%20thaliana&year_start=2020&year_end=2024&limit=10
+
+###
+
+### Filtro por revista específica
+GET {{articlesEndpoint}}/?journals=Nature&limit=5
+
+###
+
+### Filtro por misión espacial
+GET {{articlesEndpoint}}/?mission=ISS&limit=10
+
+###
+
+### ============================================================================
+### ⚡ PRUEBAS DE RENDIMIENTO
+### ============================================================================
+
+### Lista grande de artículos
+GET {{articlesEndpoint}}/?limit=50
+
+###
+
+### Procesamiento masivo (usar PMC IDs reales)
+POST {{articlesEndpoint}}/bulk/process
+Content-Type: application/json
+
+[
+  "PMC111111",
+  "PMC222222",
+  "PMC333333"
+]
+
+###
+
+### ============================================================================
+### 🚨 PRUEBAS DE ERROR
+### ============================================================================
+
+### Artículo no encontrado
+GET {{articlesEndpoint}}/nonexistent_id
+
+###
+
+### Límite excedido
+GET {{articlesEndpoint}}/?limit=200
+
+###
+
+### Parámetros inválidos
+GET {{articlesEndpoint}}/?skip=-1
+
+###
+
+### ============================================================================
+### 📝 INSTRUCCIONES DE USO
+### ============================================================================
+### 
+### 1. **Antes de usar:**
+###    - Asegúrate de que el servidor esté ejecutándose en http://localhost:8000
+###    - Reemplaza los IDs de ejemplo con IDs reales de tu base de datos
+### 
+### 2. **Para pruebas reales:**
+###    - Ejecuta primero las búsquedas para obtener IDs reales
+###    - Usa esos IDs en las pruebas de artículos específicos
+### 
+### 3. **Orden recomendado:**
+###    - Comienza con búsquedas básicas
+###    - Obtén IDs de artículos reales
+###    - Prueba funcionalidades de IA (resúmenes, insights)
+###    - Explora artículos relacionados
+### 
+### 4. **Monitoreo:**
+###    - Revisa los logs del servidor para errores
+###    - Verifica tiempos de respuesta
+###    - Comprueba la calidad de los resultados de IA
+### 
+### ============================================================================

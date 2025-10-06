@@ -1,0 +1,58 @@
+### ============================================================================
+### 🧪 Prueba Simple del Endpoint de Articles
+### ============================================================================
+
+@baseUrl = http://localhost:8000
+@apiVersion = /api/v1
+@articlesEndpoint = {{baseUrl}}{{apiVersion}}/articles
+
+### ============================================================================
+### 🔧 PRUEBAS BÁSICAS CORREGIDAS
+### ============================================================================
+
+### 1. Listar artículos (sin slash final)
+GET {{articlesEndpoint}}
+Content-Type: application/json
+
+###
+
+### 2. Listar con parámetros
+GET {{articlesEndpoint}}?limit=5
+Content-Type: application/json
+
+###
+
+### 3. Listar con filtros
+GET {{articlesEndpoint}}?conditions=microgravity&limit=10
+Content-Type: application/json
+
+###
+
+### 4. Listar con múltiples filtros
+GET {{articlesEndpoint}}?organisms=Arabidopsis%20thaliana&year_start=2020&limit=5
+Content-Type: application/json
+
+###
+
+### ============================================================================
+### 📝 NOTAS DE CORRECCIÓN
+### ============================================================================
+### 
+### ✅ **Problemas Corregidos:**
+### 1. Cambiado `request.app.mongodb` → `request.app.state.db` en todos los routers
+### 2. Removido slash final `/` de las URLs para evitar redirecciones 307
+### 3. Corregidos routers: articles, ai, filters, analytics
+### 
+### 🔧 **Routers Corregidos:**
+### - app/routers/articles.py
+### - app/routers/ai.py  
+### - app/routers/filters.py
+### - app/routers/analytics.py
+### 
+### 📊 **Estado Esperado:**
+### - Status 200: Éxito
+### - Status 500: Error de MongoDB (si no está conectado)
+### - Status 404: No hay artículos (si la DB está vacía)
+### 
+### ============================================================================
+
