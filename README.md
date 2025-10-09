@@ -1,62 +1,62 @@
 # 🚀 AstroBioHubb
 
-> **Plataforma inteligente para búsqueda y análisis de artículos científicos en biología espacial**
+> **Intelligent platform for searching and analysing scientific articles in space biology**
 
-AstroBioHubb es una API avanzada que combina búsqueda semántica con análisis impulsado por IA para explorar la literatura científica en biología espacial. Integra múltiples metodologías de búsqueda, procesamiento con Google Gemini, y visualización de grafos de conocimiento.
+AstroBioHubb is an advanced API that combines semantic search with AI-powered analysis to explore scientific literature in space biology. It integrates multiple search methodologies, processing with Google Gemini, and knowledge graph visualisation.
 
 [![Python](https://img.shields.io/badge/Python-3.8+-blue.svg)](https://www.python.org/)
 [![MongoDB](https://img.shields.io/badge/MongoDB-4.4+-green.svg)](https://www.mongodb.com/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-teal.svg)](https://fastapi.tiangolo.com/)
-[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Licence](https://img.shields.io/badge/Licence-MIT-yellow.svg)](LICENCE)
 
 ---
 
-## 📋 Tabla de Contenidos
+## 📋 Table of Contents
 
-- [Características Principales](#-características-principales)
-- [Arquitectura del Sistema](#-arquitectura-del-sistema)
-- [Instalación](#-instalación)
-- [Configuración](#-configuración)
+- [Key Features](#-key-features)
+- [System Architecture](#-system-architecture)
+- [Installation](#-installation)
+- [Configuration](#-configuration)
 - [API Reference](#-api-reference)
-- [Búsqueda Semántica](#-búsqueda-semántica)
-- [Procesamiento con IA](#-procesamiento-con-ia)
-- [Grafo de Conocimiento](#-grafo-de-conocimiento)
-- [Ejemplos de Uso](#-ejemplos-de-uso)
-- [Rendimiento](#-rendimiento)
+- [Semantic Search](#-semantic-search)
+- [AI Processing](#-ai-processing)
+- [Knowledge Graph](#-knowledge-graph)
+- [Usage Examples](#-usage-examples)
+- [Performance](#-performance)
 - [Troubleshooting](#-troubleshooting)
-- [Contribuciones](#-contribuciones)
-- [Licencia](#-licencia)
+- [Contributions](#-contributions)
+- [Licence](#-licence)
 
 ---
 
-## ✨ Características Principales
+## ✨ Key Features
 
-### 🔍 Búsqueda Avanzada
-- **Búsqueda Híbrida**: Combina múltiples algoritmos para resultados óptimos
-- **Búsqueda por Keywords**: Búsqueda tradicional basada en MongoDB
-- **Búsqueda Semántica**: BM25 + expansión con WordNet (sin embeddings)
-- **Filtros Avanzados**: Por organismo, año, revista, condiciones espaciales, misiones
+### 🔍 Advanced Search
+- **Hybrid Search**: Combines multiple algorithms for optimal results
+- **Keyword Search**: Traditional MongoDB-based search
+- **Semantic Search**: BM25 + expansion with WordNet (no embeddings)
+- **Advanced Filters**: By organism, year, journal, space conditions, missions
 
-### 🤖 Inteligencia Artificial
-- **Procesamiento con Gemini**: Análisis automático de artículos científicos
-- **Resúmenes Inteligentes**: Executive, técnico, educativo y estructurado
-- **Extracción de Entidades**: Organismos, condiciones, conceptos biológicos
-- **Insights Automáticos**: Hallazgos clave, implicaciones, limitaciones
+### 🤖 Artificial Intelligence
+- **Gemini Processing**: Automatic analysis of scientific articles
+- **Intelligent Summaries**: Executive, technical, educational and structured
+- **Entity Extraction**: Organisms, conditions, biological concepts
+- **Automatic Insights**: Key findings, implications, limitations
 
-### 🕸️ Visualización de Conocimiento
-- **Grafo de Referencias**: Visualización interactiva de relaciones
-- **Análisis de Colaboraciones**: Mapeo de autores y conexiones
-- **Exploración Temática**: Identificación de conceptos emergentes
-- **Navegación Intuitiva**: Interfaz visual drag-and-drop
+### 🕸️ Knowledge Visualisation
+- **Reference Graph**: Interactive visualisation of relationships
+- **Collaboration Analysis**: Mapping of authors and connections
+- **Thematic Exploration**: Identification of emerging concepts
+- **Intuitive Navigation**: Visual drag-and-drop interface
 
-### 📊 Análisis y Métricas
-- **Análisis Académico**: Generación de overviews comprehensivos
-- **Detección de Gaps**: Identificación de brechas de investigación
-- **Papers Relacionados**: Recomendaciones basadas en similitud
-- **Métricas de Calidad**: Scoring avanzado de relevancia
+### 📊 Analysis and Metrics
+- **Academic Analysis**: Generation of comprehensive overviews
+- **Gap Detection**: Identification of research gaps
+- **Related Papers**: Recommendations based on similarity
+- **Quality Metrics**: Advanced relevance scoring
 
 ---
-## 🏗️ Imagenes de Prueba del API REST 
+## 🏗️ REST API Test Images 
 
 ![img.png](img.png)
 ![img_1.png](img_1.png)
@@ -66,98 +66,98 @@ AstroBioHubb es una API avanzada que combina búsqueda semántica con análisis 
 ![img_5.png](img_5.png)
 ![img_6.png](img_6.png)
 
-## 🏗️ Imagenes de Prueba del API REST  con el FRONT END
+## 🏗️ REST API Test Images with FRONT END
 ![img_7.png](img_7.png)
 ![img_8.png](img_8.png)
 ![img_9.png](img_9.png)
 ![img_10.png](img_10.png)
 ![img_11.png](img_11.png)
 
-## 🏗️ Arquitectura del Sistema
+## 🏗️ System Architecture
 
 ```
 app/
-│   config.py                    # Configuración global
-│   main.py                      # Punto de entrada de la aplicación
-│   routers.py                   # Registro de routers
+│   config.py                    # Global configuration
+│   main.py                      # Application entry point
+│   routers.py                   # Router registration
 │   __init__.py
 │   
-├───api/                         # Dependencias de API
-│       deps.py                  # Inyección de dependencias
-│       papers.py                # Endpoints de papers
+├───api/                         # API dependencies
+│       deps.py                  # Dependency injection
+│       papers.py                # Paper endpoints
 │       
-├───core/                        # Núcleo de la aplicación
-│       config.py                # Configuración core
+├───core/                        # Application core
+│       config.py                # Core configuration
 │       __init__.py
 │       
-├───database/                    # Conectores de base de datos
-│       neo4j.py                 # Conexión Neo4j
+├───database/                    # Database connectors
+│       neo4j.py                 # Neo4j connection
 │       __init__.py
 │       
-├───models/                      # Modelos de datos
-│       responses.py             # Modelos de respuesta
-│       schemas.py               # Schemas Pydantic
+├───models/                      # Data models
+│       responses.py             # Response models
+│       schemas.py               # Pydantic schemas
 │       __init__.py
 │       
-├───routers/                     # Endpoints de la API
-│       ai.py                    # Endpoints de IA
-│       analytics.py             # Endpoints de analytics
-│       articles.py              # Endpoints de artículos
-│       filters.py               # Endpoints de filtros
-│       search.py                # Endpoints de búsqueda
+├───routers/                     # API endpoints
+│       ai.py                    # AI endpoints
+│       analytics.py             # Analytics endpoints
+│       articles.py              # Article endpoints
+│       filters.py               # Filter endpoints
+│       search.py                # Search endpoints
 │       __init__.py
 │       
-├───services/                    # Lógica de negocio
-│       ai_service.py            # Servicio de IA
-│       analytics_service.py    # Servicio de analytics
-│       article_service.py       # Servicio de artículos
-│       articles_api.http        # Tests HTTP
-│       filters_service.py       # Servicio de filtros
-│       gemini_service.py        # Integración Gemini
-│       llm_service.py           # Servicio LLM general
-│       overview_generator.py   # Generador de overviews
-│       paper_processor.py       # Procesador de papers
-│       search_service.py        # Servicio de búsqueda
+├───services/                    # Business logic
+│       ai_service.py            # AI service
+│       analytics_service.py    # Analytics service
+│       article_service.py       # Article service
+│       articles_api.http        # HTTP tests
+│       filters_service.py       # Filter service
+│       gemini_service.py        # Gemini integration
+│       llm_service.py           # General LLM service
+│       overview_generator.py   # Overview generator
+│       paper_processor.py       # Paper processor
+│       search_service.py        # Search service
 │       __init__.py
 │       
-└───utils/                       # Utilidades
-        pmc_fetcher.py           # Descarga de PMC
-        xml_parser.py            # Parser XML
+└───utils/                       # Utilities
+        pmc_fetcher.py           # PMC download
+        xml_parser.py            # XML parser
         __init__.py
 ```
 
 ---
 
-## 🚀 Instalación
+## 🚀 Installation
 
-### Requisitos Previos
+### Prerequisites
 
-- Python 3.8 o superior
-- MongoDB 4.4 o superior
+- Python 3.8 or higher
+- MongoDB 4.4 or higher
 - Google Gemini API Key
 
-### Instalación Rápida
+### Quick Installation
 
 ```bash
-# 1. Clonar el repositorio
+# 1. Clone the repository
 git clone https://github.com/yourusername/astrobiohubb.git
 cd astrobiohubb
 
-# 2. Crear entorno virtual
+# 2. Create virtual environment
 python -m venv venv
-source venv/bin/activate  # En Windows: venv\Scripts\activate
+source venv/bin/activate  # On Windows: venv\Scripts\activate
 
-# 3. Instalar dependencias
+# 3. Install dependencies
 pip install -r requirements.txt
 
-# 4. Configurar búsqueda semántica
+# 4. Configure semantic search
 python setup_semantic_search.py
 
-# 5. Descargar recursos NLTK
+# 5. Download NLTK resources
 python -c "import nltk; nltk.download('wordnet'); nltk.download('omw-1.4'); nltk.download('punkt'); nltk.download('stopwords')"
 ```
 
-### Dependencias Principales
+### Main Dependencies
 
 ```txt
 fastapi>=0.100.0
@@ -172,11 +172,11 @@ pydantic>=2.0.0
 
 ---
 
-## ⚙️ Configuración
+## ⚙️ Configuration
 
-### Variables de Entorno
+### Environment Variables
 
-Crea un archivo `.env` en la raíz del proyecto:
+Create a `.env` file in the project root:
 
 ```env
 # MongoDB Configuration
@@ -197,13 +197,13 @@ MAX_REQUESTS_PER_MINUTE=100
 GEMINI_REQUESTS_PER_MINUTE=10
 ```
 
-### Iniciar el Servidor
+### Start the Server
 
 ```bash
-# Desarrollo
+# Development
 python app/main.py
 
-# Producción con Uvicorn
+# Production with Uvicorn
 uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
@@ -223,13 +223,13 @@ curl http://localhost:8000/api/v1/health
 http://localhost:8000/api/v1
 ```
 
-### Endpoints Principales
+### Main Endpoints
 
-#### 🔍 Búsqueda de Artículos
+#### 🔍 Article Search
 
 **POST** `/search/search/`
 
-Busca artículos científicos con múltiples modos de búsqueda.
+Search for scientific articles with multiple search modes.
 
 **Request Body:**
 ```json
@@ -247,10 +247,10 @@ Busca artículos científicos con múltiples modos de búsqueda.
 }
 ```
 
-**Modos de Búsqueda:**
-- `hybrid`: Combina keyword + semantic
-- `keyword`: Búsqueda tradicional MongoDB
-- `semantic`: BM25 + expansión semántica
+**Search Modes:**
+- `hybrid`: Combines keyword + semantic
+- `keyword`: Traditional MongoDB search
+- `semantic`: BM25 + semantic expansion
 
 **Response:**
 ```json
@@ -272,11 +272,11 @@ Busca artículos científicos con múltiples modos de búsqueda.
 }
 ```
 
-#### 📊 Overview Académico
+#### 📊 Academic Overview
 
 **POST** `/search/search/overview`
 
-Genera un análisis académico comprehensivo de un tema.
+Generates a comprehensive academic analysis of a topic.
 
 **Request Body:**
 ```json
@@ -297,85 +297,85 @@ Genera un análisis académico comprehensivo de un tema.
 }
 ```
 
-#### 📄 Gestión de Artículos
+#### 📄 Article Management
 
 **GET** `/articles/`
 
-Lista y filtra artículos disponibles.
+List and filter available articles.
 
 **Query Parameters:**
-- `conditions`: Condiciones espaciales (e.g., "microgravity")
-- `organisms`: Organismos estudiados (e.g., "Arabidopsis thaliana")
-- `year_start` / `year_end`: Rango de años
-- `journals`: Revistas específicas
-- `mission`: Misión espacial
-- `limit` / `skip`: Paginación
+- `conditions`: Space conditions (e.g., "microgravity")
+- `organisms`: Studied organisms (e.g., "Arabidopsis thaliana")
+- `year_start` / `year_end`: Year range
+- `journals`: Specific journals
+- `mission`: Space mission
+- `limit` / `skip`: Pagination
 
 **GET** `/articles/{article_id}`
 
-Obtiene detalles de un artículo específico.
+Retrieve details of a specific article.
 
-#### 🤖 Procesamiento con IA
+#### 🤖 AI Processing
 
 **POST** `/articles/process`
 
-Procesa un artículo individual con Gemini.
+Process an individual article with Gemini.
 
 **POST** `/articles/bulk/process`
 
-Procesa múltiples artículos en lote.
+Process multiple articles in batch.
 
 **POST** `/articles/{id}/summary`
 
-Genera resúmenes inteligentes.
+Generate intelligent summaries.
 
 **Query Parameters:**
 - `summary_type`: `executive`, `technical`, `educational`, `structured`
 
 **GET** `/articles/{id}/insights`
 
-Obtiene insights automáticos del artículo.
+Retrieve automatic insights from the article.
 
 **GET** `/articles/{id}/related`
 
-Encuentra artículos relacionados.
+Find related articles.
 
 ---
 
-## 🧠 Búsqueda Semántica
+## 🧠 Semantic Search
 
-### Metodología BM25 + WordNet
+### BM25 + WordNet Methodology
 
-AstroBioHubb implementa una búsqueda semántica innovadora que **no requiere embeddings vectoriales**, utilizando:
+AstroBioHubb implements an innovative semantic search that **does not require vector embeddings**, utilising:
 
-#### 1. Expansión Semántica
+#### 1. Semantic Expansion
 ```python
-Query Original: "weightlessness bone density"
+Original Query: "weightlessness bone density"
 ↓
-Expansión con Sinónimos (WordNet):
+Expansion with Synonyms (WordNet):
 ↓
-Query Expandida: "weightlessness bone density microgravity 
+Expanded Query: "weightlessness bone density microgravity 
 skeletal structure osseous tissue osteoporosis"
 ```
 
-#### 2. Ranking BM25 (Okapi)
+#### 2. BM25 Ranking (Okapi)
 
-El algoritmo BM25 calcula relevancia probabilística:
+The BM25 algorithm calculates probabilistic relevance:
 
-- **k1 = 1.2**: Saturación de frecuencia de términos
-- **b = 0.75**: Normalización por longitud de documento
+- **k1 = 1.2**: Term frequency saturation
+- **b = 0.75**: Normalisation by document length
 
-#### 3. Ventajas sobre Embeddings
+#### 3. Advantages over Embeddings
 
-| Aspecto | Embeddings SBERT | BM25 + Semantic |
+| Aspect | SBERT Embeddings | BM25 + Semantic |
 |---------|------------------|-----------------|
-| Velocidad | Lenta (GPU) | Rápida (CPU) |
-| Memoria | Alta | Baja |
-| Precisión | Alta (contexto denso) | Media-alta (sinónimos) |
-| Setup | Complejo | Simple |
-| GPU | Recomendada | No necesaria |
+| Speed | Slow (GPU) | Fast (CPU) |
+| Memory | High | Low |
+| Precision | High (dense context) | Medium-high (synonyms) |
+| Setup | Complex | Simple |
+| GPU | Recommended | Not necessary |
 
-### Ejemplo de Uso
+### Usage Example
 
 ```python
 import requests
@@ -395,53 +395,53 @@ for article in results['results']:
     print(f"- {article['title']} (score: {article['score']})")
 ```
 
-### Configuración Avanzada
+### Advanced Configuration
 
 ```python
-# Ajustar parámetros BM25
+# Adjust BM25 parameters
 from rank_bm25 import BM25Okapi
 
 bm25 = BM25Okapi(
     corpus,
-    k1=1.5,  # Mayor énfasis en frecuencia
-    b=0.75   # Normalización estándar
+    k1=1.5,  # Greater emphasis on frequency
+    b=0.75   # Standard normalisation
 )
 ```
 
 ---
 
-## 🤖 Procesamiento con IA
+## 🤖 AI Processing
 
-### Integración con Google Gemini
+### Integration with Google Gemini
 
-AstroBioHubb utiliza Gemini para análisis avanzado de artículos científicos:
+AstroBioHubb uses Gemini for advanced analysis of scientific articles:
 
-#### Capacidades de Gemini
+#### Gemini Capabilities
 
-1. **Extracción de Entidades**
-   - Organismos estudiados
-   - Condiciones espaciales
-   - Técnicas experimentales
-   - Conceptos biológicos
+1. **Entity Extraction**
+   - Studied organisms
+   - Space conditions
+   - Experimental techniques
+   - Biological concepts
 
-2. **Generación de Resúmenes**
-   - **Executive**: Para decisiones rápidas
-   - **Technical**: Para científicos especializados
-   - **Educational**: Para divulgación
-   - **Structured**: Organizado por secciones
+2. **Summary Generation**
+   - **Executive**: For quick decisions
+   - **Technical**: For specialised scientists
+   - **Educational**: For dissemination
+   - **Structured**: Organised by sections
 
-3. **Análisis de Insights**
-   - Hallazgos clave
-   - Implicaciones científicas
-   - Limitaciones del estudio
-   - Direcciones futuras
+3. **Insight Analysis**
+   - Key findings
+   - Scientific implications
+   - Study limitations
+   - Future directions
 
-### Ejemplo: Generar Resumen
+### Example: Generate Summary
 
 ```python
 import requests
 
-# Buscar artículo
+# Search for article
 search_response = requests.post(
     "http://localhost:8000/api/v1/search/search/",
     json={"query": "microgravity", "mode": "semantic", "limit": 1}
@@ -449,7 +449,7 @@ search_response = requests.post(
 
 article_id = search_response.json()["results"][0]["id"]
 
-# Generar resumen ejecutivo
+# Generate executive summary
 summary_response = requests.post(
     f"http://localhost:8000/api/v1/articles/{article_id}/summary",
     params={"summary_type": "executive"}
@@ -461,59 +461,59 @@ print(summary["summary"]["key_findings"])
 
 ### Rate Limiting
 
-- **Búsqueda General**: 100 requests/minuto
-- **Gemini Processing**: 10 requests/minuto
-- **Retry Automático**: Implementado para errores 429
+- **General Search**: 100 requests/minute
+- **Gemini Processing**: 10 requests/minute
+- **Automatic Retry**: Implemented for 429 errors
 
-### Tiempos de Respuesta
+### Response Times
 
-| Operación | Tiempo Típico |
+| Operation | Typical Time |
 |-----------|---------------|
-| Búsqueda | 1-3 segundos |
-| Procesamiento | 10-30 segundos |
-| Resúmenes | 5-15 segundos |
-| Insights | 10-20 segundos |
+| Search | 1-3 seconds |
+| Processing | 10-30 seconds |
+| Summaries | 5-15 seconds |
+| Insights | 10-20 seconds |
 
 ---
 
-## 🕸️ Grafo de Conocimiento
+## 🕸️ Knowledge Graph
 
-### Visualización de Referencias
+### Reference Visualisation
 
-El grafo de conocimiento mapea relaciones entre artículos, conceptos y autores.
+The knowledge graph maps relationships between articles, concepts and authors.
 
-#### Estructura del Grafo
+#### Graph Structure
 
 ```
-        🟣 Artículo Principal
+        🟣 Main Article
               ↙  ↓  ↘
-         🟪 Referencias (10)
+         🟪 References (10)
            ↙  ↓  ↘
-      🟢 Organismos (8)
-      🔴 Conceptos (20+)
-      🔵 Autores (30+)
+      🟢 Organisms (8)
+      🔴 Concepts (20+)
+      🔵 Authors (30+)
 ```
 
-#### Tipos de Nodos
+#### Node Types
 
-| Tipo | Color | Descripción |
+| Type | Colour | Description |
 |------|-------|-------------|
-| 🟣 Principal | Púrpura | Artículo central |
-| 🟪 Referencias | Púrpura Oscuro | Artículos citados |
-| 🟢 Organismos | Verde | Especies estudiadas |
-| 🔴 Conceptos | Rosa | Temas y conceptos |
-| 🔵 Autores | Azul | Investigadores |
+| 🟣 Main | Purple | Central article |
+| 🟪 References | Dark Purple | Cited articles |
+| 🟢 Organisms | Green | Studied species |
+| 🔴 Concepts | Pink | Topics and concepts |
+| 🔵 Authors | Blue | Researchers |
 
-#### Relaciones
+#### Relationships
 
-- **cites**: Artículo → Referencias
-- **studies**: Referencias → Organismos
-- **about**: Referencias → Conceptos
-- **authored_by**: Referencias → Autores
+- **cites**: Article → References
+- **studies**: References → Organisms
+- **about**: References → Concepts
+- **authored_by**: References → Authors
 
-### Análisis del Grafo
+### Graph Analysis
 
-El sistema proporciona métricas automáticas:
+The system provides automatic metrics:
 
 ```json
 {
@@ -529,15 +529,15 @@ El sistema proporciona métricas automáticas:
 }
 ```
 
-### Casos de Uso
+### Use Cases
 
-1. **Revisión de Literatura**: Ver contexto completo de un campo
-2. **Análisis de Campo**: Identificar temas emergentes
-3. **Colaboraciones**: Mapear redes de investigadores
+1. **Literature Review**: See complete context of a field
+2. **Field Analysis**: Identify emerging themes
+3. **Collaborations**: Map researcher networks
 
 ---
 
-## 💻 Ejemplos de Uso
+## 💻 Usage Examples
 
 ### Python
 
@@ -546,7 +546,7 @@ import requests
 
 BASE_URL = "http://localhost:8000/api/v1"
 
-# 1. Búsqueda básica
+# 1. Basic search
 def search_articles(query, mode="semantic"):
     response = requests.post(
         f"{BASE_URL}/search/search/",
@@ -554,7 +554,7 @@ def search_articles(query, mode="semantic"):
     )
     return response.json()
 
-# 2. Búsqueda con filtros
+# 2. Search with filters
 def advanced_search(query, year_from=2020):
     response = requests.post(
         f"{BASE_URL}/search/search/",
@@ -569,7 +569,7 @@ def advanced_search(query, year_from=2020):
     )
     return response.json()
 
-# 3. Generar overview académico
+# 3. Generate academic overview
 def generate_overview(query):
     response = requests.post(
         f"{BASE_URL}/search/search/overview",
@@ -577,14 +577,14 @@ def generate_overview(query):
     )
     return response.json()
 
-# 4. Obtener insights
+# 4. Retrieve insights
 def get_insights(article_id):
     response = requests.get(
         f"{BASE_URL}/articles/{article_id}/insights"
     )
     return response.json()
 
-# Uso
+# Usage
 results = search_articles("radiation DNA damage")
 print(f"Found {results['results_count']} articles")
 
@@ -599,7 +599,7 @@ const axios = require('axios');
 
 const BASE_URL = 'http://localhost:8000/api/v1';
 
-// Búsqueda básica
+// Basic search
 async function searchArticles(query, mode = 'semantic') {
   const response = await axios.post(`${BASE_URL}/search/search/`, {
     query,
@@ -609,7 +609,7 @@ async function searchArticles(query, mode = 'semantic') {
   return response.data;
 }
 
-// Generar resumen
+// Generate summary
 async function generateSummary(articleId, type = 'executive') {
   const response = await axios.post(
     `${BASE_URL}/articles/${articleId}/summary`,
@@ -619,7 +619,7 @@ async function generateSummary(articleId, type = 'executive') {
   return response.data;
 }
 
-// Uso
+// Usage
 (async () => {
   const results = await searchArticles('microgravity bone');
   console.log(`Found ${results.results_count} articles`);
@@ -633,7 +633,7 @@ async function generateSummary(articleId, type = 'executive') {
 ### cURL
 
 ```bash
-# Búsqueda básica
+# Basic search
 curl -X POST "http://localhost:8000/api/v1/search/search/" \
   -H "Content-Type: application/json" \
   -d '{
@@ -642,7 +642,7 @@ curl -X POST "http://localhost:8000/api/v1/search/search/" \
     "limit": 5
   }'
 
-# Búsqueda con filtros
+# Search with filters
 curl -X POST "http://localhost:8000/api/v1/search/search/" \
   -H "Content-Type: application/json" \
   -d '{
@@ -654,7 +654,7 @@ curl -X POST "http://localhost:8000/api/v1/search/search/" \
     }
   }'
 
-# Generar overview
+# Generate overview
 curl -X POST "http://localhost:8000/api/v1/search/search/overview" \
   -H "Content-Type: application/json" \
   -d '{
@@ -662,59 +662,59 @@ curl -X POST "http://localhost:8000/api/v1/search/search/overview" \
     "mode": "academic"
   }'
 
-# Obtener artículo
+# Retrieve article
 curl "http://localhost:8000/api/v1/articles/507f1f77bcf86cd799439011"
 
-# Generar resumen
+# Generate summary
 curl -X POST "http://localhost:8000/api/v1/articles/507f1f77bcf86cd799439011/summary?summary_type=executive"
 ```
 
 ---
 
-## 📊 Rendimiento
+## 📊 Performance
 
 ### Benchmarks
 
-| Operación | Documentos | Tiempo | Score Típico |
+| Operation | Documents | Time | Typical Score |
 |-----------|-----------|---------|--------------|
 | Keyword Search | 10,000+ | 200-500ms | 10-30 |
 | Semantic Search | 1,000+ | 500-1500ms | 20-50 |
 | Hybrid Search | 5,000+ | 800-2000ms | 15-40 |
 | Gemini Processing | 1 | 10-30s | N/A |
 
-### Interpretación de Scores
+### Score Interpretation
 
-- **High Score (>30)**: Coincidencia altamente relevante
-- **Medium Score (10-30)**: Relevancia moderada
-- **Low Score (<10)**: Coincidencia débil
+- **High Score (>30)**: Highly relevant match
+- **Medium Score (10-30)**: Moderate relevance
+- **Low Score (<10)**: Weak match
 
-### Optimizaciones
+### Optimisations
 
 ```python
-# 1. Cache de consultas (Redis recomendado)
-# 2. Índices MongoDB optimizados
+# 1. Query cache (Redis recommended)
+# 2. Optimised MongoDB indices
 db.articles.createIndex({ "title": "text", "abstract": "text" })
 
-# 3. Batch processing para Gemini
-# 4. Rate limiting inteligente
+# 3. Batch processing for Gemini
+# 4. Intelligent rate limiting
 ```
 
 ---
 
 ## 🔧 Troubleshooting
 
-### Problemas Comunes
+### Common Problems
 
-#### Error de Conexión MongoDB
+#### MongoDB Connection Error
 
 ```bash
 Error: Cannot connect to MongoDB
 
-Solución:
-1. Verificar que MongoDB esté ejecutándose
+Solution:
+1. Verify that MongoDB is running
    systemctl status mongod
-2. Revisar MONGODB_URL en .env
-3. Comprobar permisos de usuario
+2. Check MONGODB_URL in .env
+3. Check user permissions
 ```
 
 #### Error 429 (Rate Limit Gemini)
@@ -722,84 +722,84 @@ Solución:
 ```bash
 Error: Rate limit exceeded
 
-Solución:
-1. El sistema tiene retry automático
-2. Esperar unos segundos entre requests
-3. Ajustar GEMINI_REQUESTS_PER_MINUTE en .env
+Solution:
+1. The system has automatic retry
+2. Wait a few seconds between requests
+3. Adjust GEMINI_REQUESTS_PER_MINUTE in .env
 ```
 
-#### Sin Resultados en Búsqueda Semántica
+#### No Results in Semantic Search
 
 ```bash
-Verificar:
-1. NLTK WordNet instalado
+Check:
+1. NLTK WordNet installed
    python -c "import nltk; nltk.download('wordnet')"
-2. MongoDB tiene artículos
-3. Artículos tienen título y abstract
+2. MongoDB has articles
+3. Articles have title and abstract
 ```
 
-#### Error de Importación rank-bm25
+#### rank-bm25 Import Error
 
 ```bash
 pip install rank-bm25
 ```
 
-### Logs y Debugging
+### Logs and Debugging
 
 ```bash
-# Ver logs del servidor
+# View server logs
 tail -f logs/astrobiohubb.log
 
-# Logs específicos de Gemini
+# Specific Gemini logs
 grep "Gemini" logs/astrobiohubb.log
 
-# Logs de búsqueda semántica
+# Semantic search logs
 grep "Semantic Search" logs/astrobiohubb.log
 ```
 
 ### Testing
 
 ```bash
-# Probar instalación completa
+# Test complete installation
 python test_semantic_search.py
 
-# Verificar componentes
+# Verify components
 pytest tests/
 
-# Test de endpoints
+# Endpoint tests
 python -m pytest tests/test_api.py -v
 ```
 
 ---
 
-## 🤝 Contribuciones
+## 🤝 Contributions
 
-¡Las contribuciones son bienvenidas! Por favor sigue estos pasos:
+Contributions are welcome! Please follow these steps:
 
-1. **Fork** el repositorio
-2. **Crea** una rama para tu feature (`git checkout -b feature/AmazingFeature`)
-3. **Commit** tus cambios (`git commit -m 'Add AmazingFeature'`)
-4. **Push** a la rama (`git push origin feature/AmazingFeature`)
-5. **Abre** un Pull Request
+1. **Fork** the repository
+2. **Create** a branch for your feature (`git checkout -b feature/AmazingFeature`)
+3. **Commit** your changes (`git commit -m 'Add AmazingFeature'`)
+4. **Push** to the branch (`git push origin feature/AmazingFeature`)
+5. **Open** a Pull Request
 
-### Guía de Contribución
+### Contribution Guide
 
-- Añade tests para nuevas funcionalidades
-- Actualiza la documentación
-- Sigue el estilo de código PEP 8
-- Incluye docstrings en funciones
-
----
-
-## 📄 Licencia
-
-Este proyecto está licenciado bajo la Licencia MIT - ver el archivo [LICENSE](LICENSE) para más detalles.
+- Add tests for new functionality
+- Update documentation
+- Follow PEP 8 code style
+- Include docstrings in functions
 
 ---
 
-## 📞 Soporte y Contacto
+## 📄 Licence
 
-- **Documentación**: [API Docs](http://localhost:8000/docs)
+This project is licenced under the MIT Licence - see the [LICENCE](LICENCE) file for more details.
+
+---
+
+## 📞 Support and Contact
+
+- **Documentation**: [API Docs](http://localhost:8000/docs)
 - **Issues**: [GitHub Issues](https://github.com/yourusername/astrobiohubb/issues)
 - **Email**: support@astrobiohubb.com
 
@@ -807,38 +807,38 @@ Este proyecto está licenciado bajo la Licencia MIT - ver el archivo [LICENSE](L
 
 ## 🎯 Roadmap
 
-### En Desarrollo
-- [ ] Cache inteligente con Redis
-- [ ] Batch processing optimizado para Gemini
-- [ ] Métricas de calidad de resúmenes
-- [ ] Filtros avanzados por entidades
-- [ ] Exportación de resultados (PDF, CSV)
+### In Development
+- [ ] Intelligent caching with Redis
+- [ ] Optimised batch processing for Gemini
+- [ ] Summary quality metrics
+- [ ] Advanced entity filters
+- [ ] Result export (PDF, CSV)
 
-### Futuro
-- [ ] Integración con Wikipedia API
-- [ ] Expansión con ConceptNet
-- [ ] Reranking neural ligero
-- [ ] API de embeddings opcional
-- [ ] Dashboard de analytics
+### Future
+- [ ] Wikipedia API integration
+- [ ] Expansion with ConceptNet
+- [ ] Lightweight neural reranking
+- [ ] Optional embeddings API
+- [ ] Analytics dashboard
 
 ---
 
-## 🙏 Agradecimientos
+## 🙏 Acknowledgements
 
-- Google Gemini por el procesamiento de IA
-- MongoDB por la base de datos flexible
-- rank-bm25 por el algoritmo de ranking
-- NLTK por WordNet y procesamiento de lenguaje
-- FastAPI por el framework web moderno
+- Google Gemini for AI processing
+- MongoDB for flexible database
+- rank-bm25 for ranking algorithm
+- NLTK for WordNet and language processing
+- FastAPI for modern web framework
 
 ---
 
 <div align="center">
 
-**[⬆ Volver arriba](#-astrobiohubb)**
+**[⬆ Back to top](#-astrobiohubb)**
 
-Hecho con ❤️ para la comunidad científica
+Made with ❤️ for the scientific community
 
-🚀 **Explora el conocimiento científico con el poder de la IA** 🧬
+🚀 **Explore scientific knowledge with the power of AI** 🧬
 
 </div>

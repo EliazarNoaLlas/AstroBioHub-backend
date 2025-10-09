@@ -1,22 +1,28 @@
 """
 Servicio de generación de overviews
 """
+import datetime
+
+from bson import ObjectId
 from motor.motor_asyncio import AsyncIOMotorDatabase
 from typing import List, Dict, Any, Optional, Union
 from app.services.gemini_service import GeminiService
 import json
 import asyncio
 import time
+import logging
 
 from app.config import settings
 from app.models.schemas import (
     SearchMode, DiscoverOverview, AcademicOverview,
     HeroImage, Section, ContentBlock, RelatedPaper, RelatedPaperAcademic,
     AcademicRelatedPaper, RelevantResult, ResearchGap, PaperPreviewDiscover, PaperPreviewAcademic,
-    AcademicSection, AcademicContentBlock, TextSegment
+    AcademicSection, AcademicContentBlock, TextSegment, DiscoverSection, DiscoverContentBlock
 )
 from app.services.search_service import SearchService
 
+logger = logging.getLogger(__name__)
+logger.setLevel(logging.INFO)
 
 class OverviewGeneratorService:
     """Servicio para generar overviews y previews"""
@@ -35,36 +41,36 @@ class OverviewGeneratorService:
             # Rate limiting: esperar si es necesario
             current_time = time.time()
             time_since_last_request = current_time - self.last_request_time
-            
+
             if time_since_last_request < self.request_delay:
                 wait_time = self.request_delay - time_since_last_request
                 print(f"⏳ Rate limiting: esperando {wait_time:.2f}s...")
                 await asyncio.sleep(wait_time)
-            
+
             self.last_request_time = time.time()
-            
+
             # Realizar la llamada a Gemini
             prompt = messages[0].get('content', '') if messages else ''
             response_text = await self.gemini_service.generate_text(prompt)
-            
+
             # Simular respuesta similar a OpenAI
             class MockResponse:
                 def __init__(self, text):
                     self.choices = [MockChoice(text)]
-            
+
             class MockChoice:
                 def __init__(self, text):
                     self.message = MockMessage(text)
-            
+
             class MockMessage:
                 def __init__(self, text):
                     self.content = text
-            
+
             return MockResponse(response_text)
-            
+
         except Exception as e:
             error_msg = str(e).lower()
-            
+
             # Manejar diferentes tipos de errores
             if "rate limit" in error_msg or "429" in error_msg:
                 print("⚠️ Rate limit alcanzado, aumentando delay...")
@@ -136,34 +142,157 @@ class OverviewGeneratorService:
             caption=f"Scientific research exploring {query} in space environments"
         )
 
-        # Secciones
+        # Secciones estructuradas con contenido rico
         sections = []
 
-        # Sección introductoria (sin título)
-        intro_blocks = [
-            ContentBlock(
-                text=llm_content.get("introduction", ""),
+        # 1. Sección de Introducción/Background con múltiples bloques
+        intro_section = llm_content.get("introduction_section", {})
+        intro_blocks = []
+        
+        # Primer bloque: texto principal
+        if intro_section.get("opening_text"):
+            intro_blocks.append(DiscoverContentBlock(
+                text=intro_section["opening_text"],
+                type="text"
+            ))
+        
+        # Segundo bloque: imagen + contexto
+        if intro_section.get("context_text"):
+            intro_blocks.append(DiscoverContentBlock(
+                text=intro_section["context_text"],
                 image={
                     "src": "https://images.unsplash.com/photo-1559757148-5c350d0d3c56",
-                    "alt": "Scientific research",
-                    "caption": "Overview of research findings"
-                }
-            )
-        ]
-        sections.append(Section(contentBlocks=intro_blocks))
-
-        # Sección de organismos
-        if organisms and llm_content.get("organisms_section"):
-            sections.append(Section(
-                title="Organisms Studied",
-                contentBlocks=[ContentBlock(text=llm_content["organisms_section"])]
+                    "alt": "Scientific research overview",
+                    "caption": "Overview of research findings in space biology"
+                },
+                type="text"
+            ))
+        
+        if intro_blocks:
+            sections.append(DiscoverSection(
+                title=intro_section.get("title", "Introduction"),
+                contentBlocks=intro_blocks
             ))
 
-        # Sección de condiciones
-        if conditions and llm_content.get("conditions_section"):
-            sections.append(Section(
-                title="Space Conditions Examined",
-                contentBlocks=[ContentBlock(text=llm_content["conditions_section"])]
+        # 2. Sección de Hallazgos Clave
+        findings_section = llm_content.get("key_findings_section", {})
+        if findings_section.get("content"):
+            findings_blocks = []
+            
+            # Bloque principal de hallazgos
+            findings_blocks.append(DiscoverContentBlock(
+                text=findings_section["content"],
+                type="text"
+            ))
+            
+            # Bloque adicional si hay detalles
+            if findings_section.get("details"):
+                findings_blocks.append(DiscoverContentBlock(
+                    text=findings_section["details"],
+                    image={
+                        "src": "https://images.unsplash.com/photo-1530497610245-94d3c16cda28",
+                        "alt": "Research findings",
+                        "caption": "Key discoveries in space biology research"
+                    },
+                    type="text"
+                ))
+            
+            sections.append(DiscoverSection(
+                title=findings_section.get("title", "Key Findings"),
+                contentBlocks=findings_blocks
+            ))
+
+        # 3. Sección de Metodologías/Organismos
+        methods_section = llm_content.get("methods_section", {})
+        if methods_section.get("content"):
+            methods_blocks = []
+            
+            methods_blocks.append(DiscoverContentBlock(
+                text=methods_section["content"],
+                type="text"
+            ))
+            
+            # Agregar información sobre organismos si está disponible
+            if organisms and methods_section.get("organisms_detail"):
+                methods_blocks.append(DiscoverContentBlock(
+                    text=methods_section["organisms_detail"],
+                    type="text"
+                ))
+            
+            sections.append(DiscoverSection(
+                title=methods_section.get("title", "Research Methods & Model Organisms"),
+                contentBlocks=methods_blocks
+            ))
+
+        # 4. Sección de Implicaciones/Aplicaciones
+        implications_section = llm_content.get("implications_section", {})
+        if implications_section.get("content"):
+            implications_blocks = []
+            
+            implications_blocks.append(DiscoverContentBlock(
+                text=implications_section["content"],
+                image={
+                    "src": "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40",
+                    "alt": "Future applications",
+                    "caption": "Implications for space exploration and human health"
+                },
+                type="text"
+            ))
+            
+            # Bloque de futuras direcciones si está disponible
+            if implications_section.get("future_directions"):
+                implications_blocks.append(DiscoverContentBlock(
+                    text=implications_section["future_directions"],
+                    type="text"
+                ))
+            
+            sections.append(DiscoverSection(
+                title=implications_section.get("title", "Implications & Future Directions"),
+                contentBlocks=implications_blocks
+            ))
+
+        # Fallback: asegurar que haya al menos 3 secciones con contenido
+        if len(sections) < 3:
+            # Agregar sección de fallback basada en datos disponibles
+            fallback_blocks = []
+            
+            if organisms:
+                fallback_blocks.append(DiscoverContentBlock(
+                    text=f"This research focuses on understanding how organisms like {', '.join(organisms[:3])} respond to space conditions. "
+                         f"These model organisms help scientists uncover fundamental biological processes that are affected by microgravity and radiation.",
+                    type="text"
+                ))
+            
+            if conditions:
+                fallback_blocks.append(DiscoverContentBlock(
+                    text=f"Researchers examine conditions such as {', '.join(conditions[:3])} to understand their impact on living systems. "
+                         f"These studies are crucial for ensuring astronaut safety and success in long-duration space missions.",
+                    type="text"
+                ))
+            
+            if fallback_blocks:
+                sections.append(DiscoverSection(
+                    title="Research Focus",
+                    contentBlocks=fallback_blocks
+                ))
+        
+        # Contar total de contentBlocks
+        total_blocks = sum(len(section.contentBlocks) for section in sections)
+        
+        # Si hay menos de 4 contentBlocks en total, agregar más contenido
+        if total_blocks < 4 and sections:
+            # Agregar un bloque adicional a la última sección
+            last_section = sections[-1]
+            last_section.contentBlocks.append(DiscoverContentBlock(
+                text=f"The exploration of {query} represents a critical frontier in space biology. "
+                     f"As we venture further into space, understanding these biological processes becomes essential for mission success and crew health. "
+                     f"These findings also have potential applications in medicine, biotechnology, and our understanding of life itself.",
+                image={
+                    "src": "https://images.unsplash.com/photo-1516849677043-ef67c9557e16",
+                    "alt": "Space exploration",
+                    "caption": "The future of space biology research"
+                },
+                type="text"
             ))
 
         # Importancia
@@ -173,23 +302,31 @@ class OverviewGeneratorService:
             "These studies provide insights for Earth-based medical treatments"
         ])
 
-        # Papers relacionados
-        related_papers = [
-            RelatedPaper(
-                id=str(i + 1),
-                mainResearcher=self._get_main_author(a),
-                year=a.get("year", "N/A"),
-                title=a.get("title", "")
-            )
-            for i, a in enumerate(articles[:5])
-        ]
+        # Papers relacionados con información completa
+        related_papers = []
+        for i, article in enumerate(articles[:5]):
+            # Extraer año de la fecha de publicación
+            year = ""
+            if "year" in article:
+                year = str(article["year"])
+            elif "publication_date" in article:
+                year = str(article["publication_date"])[:4]
+            else:
+                year = ""
+            
+            related_papers.append(RelatedPaper(
+                id=i + 1,
+                mainResearcher=self._get_main_author(article),
+                year=year,
+                title=article.get("title", "Untitled")
+            ))
 
         return DiscoverOverview(
             title=title,
-            hero_image=hero_image,
+            heroImage=hero_image,
             sections=sections,
             importance=importance,
-            related_papers=related_papers
+            relatedPapers=related_papers
         )
 
     async def generate_academic_overview(
@@ -330,90 +467,160 @@ class OverviewGeneratorService:
             self,
             paper_id: str,
             mode: SearchMode
-    ) -> Union[PaperPreviewDiscover, PaperPreviewAcademic]:
-        """Genera preview de un paper específico"""
+    ) -> Optional[Union[PaperPreviewDiscover, PaperPreviewAcademic]]:
+        """
+        Genera una vista previa de un artículo científico según el modo solicitado.
+        Modo Discover → Resumen breve y accesible.
+        Modo Academic → Vista técnica con resultados y conclusiones.
+        """
 
-        # Buscar paper por ID
-        from bson import ObjectId
-
+        # ---------------------------------
+        # 1️⃣ Buscar artículo por ID o identificadores
+        # ---------------------------------
         article = None
 
-        # Intentar búsqueda por diferentes identificadores
-        if ObjectId.is_valid(paper_id):
-            article = await self.articles.find_one({"_id": ObjectId(paper_id)})
+        try:
+            if ObjectId.is_valid(paper_id):
+                article = await self.articles.find_one({"_id": ObjectId(paper_id)})
 
-        if not article:
-            article = await self.articles.find_one({
-                "$or": [
-                    {"identifiers.pmcid": paper_id},
-                    {"identifiers.pmid": paper_id},
-                    {"identifiers.doi": paper_id},
-                    {"identifiers.internal_id": paper_id}
-                ]
-            })
-
-        if not article:
+            if not article:
+                article = await self.articles.find_one({
+                    "$or": [
+                        {"identifiers.pmcid": paper_id},
+                        {"identifiers.pmid": paper_id},
+                        {"identifiers.doi": paper_id},
+                        {"identifiers.internal_id": paper_id}
+                    ]
+                })
+        except Exception as e:
+            logger.error(f"Error fetching article '{paper_id}': {e}")
             return None
 
-        # Generar preview según modo
-        if mode == SearchMode.DISCOVER:
-            return await self._generate_discover_preview(article)
-        else:
-            return await self._generate_academic_preview(article)
+        if not article:
+            logger.warning(f"Article not found for ID: {paper_id}")
+            return None
 
+        # ---------------------------------
+        # 2️⃣ Generar preview según modo
+        # ---------------------------------
+        try:
+            if mode == SearchMode.DISCOVER:
+                return await self._generate_discover_preview(article)
+            elif mode == SearchMode.ACADEMIC:
+                return await self._generate_academic_preview(article)
+            else:
+                logger.warning(f"Invalid preview mode: {mode}")
+                return None
+        except Exception as e:
+            logger.error(f"Error generating preview for {paper_id}: {e}")
+            return None
+
+    # =====================================================================
+    # DISCOVER MODE
+    # =====================================================================
     async def _generate_discover_preview(self, article: Dict) -> PaperPreviewDiscover:
-        """Preview simplificado para modo Discover"""
+        """
+        Genera un resumen simple y atractivo del paper (modo Discover).
+        Ideal para interfaces orientadas al público general.
+        """
 
         pub_info = article.get("publication_info", {})
         content = article.get("content", {})
         keywords_data = article.get("keywords", {})
 
-        authors = [
-            a.get("full_name", "")
-            for a in article.get("authors", [])[:2]
-        ]
+        # -----------------------------
+        # 1️⃣ Extraer metadatos clave
+        # -----------------------------
+        title = pub_info.get("title", "Untitled Article")
+        authors = [a.get("full_name") for a in article.get("authors", []) if a.get("full_name")] or ["Unknown Author"]
 
-        year = pub_info.get("dates", {}).get("published", "")[:4]
-        title = pub_info.get("title", "")
+        year = (
+                pub_info.get("dates", {}).get("published")
+                or pub_info.get("dates", {}).get("collection")
+                or ""
+        )
+        if isinstance(year, str):
+            year = year[:4]
+        elif isinstance(year, datetime):
+            year = str(year.year)
 
         topics = keywords_data.get("all_keywords_normalized", [])[:5]
 
+        # -----------------------------
+        # 2️⃣ Generar resumen
+        # -----------------------------
         abstract = content.get("abstract", {}).get("full_text", "")
-        summary = abstract[:500] + "..." if len(abstract) > 500 else abstract
+        if not abstract:
+            abstract = content.get("summary", {}).get("text", "")
 
+        summary = (abstract[:500] + "...") if len(abstract) > 500 else (abstract or "No abstract available.")
+
+        # -----------------------------
+        # 3️⃣ Construir objeto final
+        # -----------------------------
         return PaperPreviewDiscover(
-            authors=authors,
-            year=year,
             title=title,
+            authors=authors[:2],
+            year=year,
             topics=topics,
             summary=summary
         )
 
+    # =====================================================================
+    # ACADEMIC MODE
+    # =====================================================================
     async def _generate_academic_preview(self, article: Dict) -> PaperPreviewAcademic:
-        """Preview completo para modo Academic"""
+        """
+        Genera una vista previa técnica y detallada del artículo (modo Academic).
+        Incluye secciones como abstract, resultados, conclusiones y highlights del LLM.
+        """
 
         content = article.get("content", {})
 
-        authors = [
-            a.get("full_name", "")
-            for a in article.get("authors", [])
-        ]
+        # -----------------------------
+        # 1️⃣ Autores y secciones
+        # -----------------------------
+        authors = [a.get("full_name") for a in article.get("authors", []) if a.get("full_name")] or ["Unknown Author"]
 
-        # Generar highlights con LLM
         abstract = content.get("abstract", {}).get("full_text", "")
-        results_section = content.get("sections", {}).get("results", {}).get("content", "")
+        results_section = (
+                content.get("sections", {}).get("results", {}).get("content", "")
+                or content.get("sections", {}).get("findings", {}).get("content", "")
+        )
+        conclusions_section = (
+                content.get("sections", {}).get("conclusions", {}).get("content", "")
+                or content.get("sections", {}).get("discussion", {}).get("content", "")
+        )
 
-        highlights = await self._generate_highlights(abstract, results_section)
+        # -----------------------------
+        # 2️⃣ Highlights generados por LLM
+        # -----------------------------
+        highlights = []
+        try:
+            highlights = await self._generate_highlights(abstract, results_section)
+        except Exception as e:
+            logger.warning(f"Failed to generate highlights: {e}")
 
-        results_text = results_section[:1000] if results_section else "Results section not available"
-        conclusions = content.get("sections", {}).get("conclusions", {}).get("content", "")[:1000]
+        # -----------------------------
+        # 3️⃣ Construir respuesta
+        # -----------------------------
+        results_text = (
+                           results_section[:1000] + "..." if results_section and len(
+                               results_section) > 1000 else results_section
+                       ) or "Results section not available."
+
+        conclusions = (
+            conclusions_section[:1000] + "..."
+            if conclusions_section and len(conclusions_section) > 1000
+            else (conclusions_section or "Conclusions not available.")
+        )
 
         return PaperPreviewAcademic(
             authors=authors,
             highlights=highlights,
-            abstract=abstract,
+            abstract=abstract or "No abstract available.",
             results=results_text,
-            conclusions=conclusions or "Conclusions section not available"
+            conclusions=conclusions
         )
 
     async def _get_full_articles(self, article_ids: List[str]) -> List[Dict]:
@@ -444,25 +651,56 @@ class OverviewGeneratorService:
         ])
 
         prompt = f"""
-You are a science communicator expert in space biology.
+You are a science communicator expert in space biology creating an engaging discover-mode overview.
 
-Create a discover-mode overview for the query: "{query}"
+Query: "{query}"
 
-Based on these papers:
+Based on these research papers:
 {articles_summary}
 
-Organisms studied: {', '.join(organisms[:5])}
-Conditions examined: {', '.join(conditions[:5])}
-Keywords: {', '.join(keywords[:7])}
+Key information:
+- Organisms studied: {', '.join(organisms[:5]) if organisms else 'Various biological systems'}
+- Conditions examined: {', '.join(conditions[:5]) if conditions else 'Space environment conditions'}
+- Keywords: {', '.join(keywords[:7]) if keywords else 'Space biology research'}
 
-Provide a JSON response with:
+Create a comprehensive, narrative-driven overview with multiple sections. Each section should tell part of the story.
+
+Provide a JSON response with this exact structure:
 {{
-    "title": "Engaging title for the topic",
-    "introduction": "2-3 paragraph narrative introduction (accessible, engaging)",
-    "organisms_section": "Paragraph about organisms studied",
-    "conditions_section": "Paragraph about space conditions examined",
-    "importance": ["3 bullet points about why this research matters"]
+    "title": "An engaging, narrative title that captures the essence of the research (e.g., 'Unveiling Life's Journey in Microgravity')",
+    
+    "introduction_section": {{
+        "title": "Introduction" or "Background" or custom title,
+        "opening_text": "2-3 engaging paragraphs introducing the topic. Make it accessible and compelling. Explain why this matters.",
+        "context_text": "1-2 paragraphs providing context about the research environment and what scientists are discovering."
+    }},
+    
+    "key_findings_section": {{
+        "title": "What Scientists Have Discovered" or similar engaging title,
+        "content": "2-3 paragraphs describing the main findings from the research. Make it story-like and exciting.",
+        "details": "1-2 additional paragraphs diving deeper into specific discoveries or surprising results."
+    }},
+    
+    "methods_section": {{
+        "title": "How Scientists Study This" or "Research Approaches" or similar,
+        "content": "1-2 paragraphs explaining the research methods in an accessible way.",
+        "organisms_detail": "1-2 paragraphs about the model organisms used and why they're important for this research (if organisms data available)."
+    }},
+    
+    "implications_section": {{
+        "title": "Why This Matters" or "Impact and Applications" or similar,
+        "content": "2 paragraphs about the implications for space exploration, astronaut health, or Earth applications.",
+        "future_directions": "1-2 paragraphs about where this research is heading and what questions remain."
+    }},
+    
+    "importance": [
+        "First key reason why this research matters (be specific)",
+        "Second key reason (relate to real-world applications)",
+        "Third key reason (future implications or broader impact)"
+    ]
 }}
+
+Make the writing engaging, accessible to general audiences, and narrative-driven. Use vivid language but remain accurate.
 """
 
         return await self.gemini_service.generate_json(prompt)

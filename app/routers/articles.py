@@ -1,6 +1,7 @@
 """
 Router de artículos - Endpoints para gestión de artículos
 """
+import traceback
 from typing import List, Optional
 
 from fastapi import APIRouter, HTTPException, Depends, Query, Request
@@ -18,20 +19,21 @@ def get_article_service(request: Request) -> ArticleService:
     return ArticleService(request.app.state.db)
 
 
+
 @router.get("/")
 async def list_articles(
-        organisms: Optional[List[str]] = Query(None),
-        conditions: Optional[List[str]] = Query(None),
-        year_start: Optional[int] = Query(None),
-        year_end: Optional[int] = Query(None),
-        journals: Optional[List[str]] = Query(None),
-        mission: Optional[str] = Query(None),
-        limit: int = Query(default=20, ge=1, le=100),
-        skip: int = Query(default=0, ge=0),
-        service: ArticleService = Depends(get_article_service)
+    organisms: Optional[List[str]] = Query(None),
+    conditions: Optional[List[str]] = Query(None),
+    year_start: Optional[int] = Query(None),
+    year_end: Optional[int] = Query(None),
+    journals: Optional[List[str]] = Query(None),
+    mission: Optional[str] = Query(None),
+    limit: int = Query(default=20, ge=1, le=100),
+    skip: int = Query(default=0, ge=0),
+    service: ArticleService = Depends(get_article_service)
 ):
     """
-    Lista artículos con filtros opcionales
+    📚 Lista artículos científicos con filtros opcionales
 
     Filtros disponibles:
     - organisms: Lista de nombres científicos
@@ -62,7 +64,10 @@ async def list_articles(
             "count": len(articles),
             "articles": articles
         }
+
     except Exception as e:
+        print("❌ Error en /articles:", str(e))
+        traceback.print_exc()
         raise HTTPException(status_code=500, detail=str(e))
 
 

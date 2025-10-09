@@ -117,9 +117,9 @@ POST {{baseUrl}}{{apiVersion}}/search/search/overview
 Content-Type: application/json
 
 {
-  "query": "cardiovascular adaptation to long-duration spaceflight",
-  "mode": "academic",
-  "limit": 5
+  "query": "Microgravity Space",
+  "mode": "discover",
+  "limit": 10
 }
 
 
@@ -227,7 +227,8 @@ POST {{baseUrl}}{{apiVersion}}/search/search/papers/preview
 Content-Type: application/json
 
 {
-  "pmid": "32968274"
+  "paper_id": "PMC4136787",
+  "mode": "discover"
 }
 
 

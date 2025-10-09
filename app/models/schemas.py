@@ -59,14 +59,16 @@ class ImageInfo(BaseModel):
 class DiscoverContentBlock(BaseModel):
     text: str
     image: Optional[ImageInfo] = None
+    type: Optional[str] = "text"  # "text" | "image" | etc.
 
 
 class DiscoverSection(BaseModel):
+    title: Optional[str] = None
     contentBlocks: List[DiscoverContentBlock]
 
 
 class RelatedPaper(BaseModel):
-    id: str
+    id: int  # Cambiado de str a int para coincidir con frontend
     mainResearcher: Optional[str] = None
     year: str
     title: str
@@ -227,7 +229,7 @@ class CompareRequest(BaseModel):
 
 # ==================== SHARED COMPONENTS ====================
 
-class HeroImage(BaseModel):
+class HeroImage(ImageInfo):
     """Imagen principal o ilustrativa"""
     src: str
     alt: str

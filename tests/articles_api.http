@@ -33,7 +33,7 @@ Content-Type: application/json
 ###
 
 ### Filtrar por rango de años
-GET {{articlesEndpoint}}/?year_start=2020&year_end=2024&limit=15
+GET {{articlesEndpoint}}/?year_start=2010&year_end=2026&limit=15
 Content-Type: application/json
 
 ###
@@ -57,7 +57,7 @@ Content-Type: application/json
 ###
 
 ### Filtros combinados (búsqueda compleja)
-GET {{articlesEndpoint}}/?organisms=Arabidopsis%20thaliana&year_start=2020&year_end=2024&conditions=microgravity&limit=20&skip=0
+GET {{articlesEndpoint}}/?year_start=2020&year_end=2024
 Content-Type: application/json
 
 ###
@@ -67,13 +67,13 @@ Content-Type: application/json
 ### ============================================================================
 
 ### Obtener artículo por MongoDB ObjectId
-GET {{articlesEndpoint}}/507f1f77bcf86cd799439011
+GET {{articlesEndpoint}}/68e143b9c1344e84bd603e66
 Content-Type: application/json
 
 ###
 
 ### Obtener artículo por PMCID
-GET {{articlesEndpoint}}/PMC123456
+GET {{articlesEndpoint}}/PMC4136787
 Content-Type: application/json
 
 ###

@@ -1,6 +1,8 @@
 """
 Servicio de artículos - Gestión y procesamiento
 """
+import traceback
+
 from motor.motor_asyncio import AsyncIOMotorDatabase
 from typing import List, Dict, Any, Optional
 from bson import ObjectId
@@ -10,6 +12,33 @@ from datetime import datetime
 from app.config import settings
 from app.models.schemas import ArticleFilter, ProcessArticleRequest
 from app.services.gemini_service import GeminiService
+
+
+def serialize_mongo_document(document: Dict) -> Dict:
+    """
+    Convierte un documento de MongoDB a un formato JSON serializable.
+    Convierte ObjectId a string y maneja tipos especiales de MongoDB.
+    """
+    if not document:
+        return document
+    
+    serialized = {}
+    for key, value in document.items():
+        if isinstance(value, ObjectId):
+            serialized[key] = str(value)
+        elif isinstance(value, dict):
+            serialized[key] = serialize_mongo_document(value)
+        elif isinstance(value, list):
+            serialized[key] = [
+                serialize_mongo_document(item) if isinstance(item, dict) else str(item) if isinstance(item, ObjectId) else item
+                for item in value
+            ]
+        elif isinstance(value, datetime):
+            serialized[key] = value.isoformat()
+        else:
+            serialized[key] = value
+    
+    return serialized
 
 
 class ArticleService:
@@ -22,26 +51,43 @@ class ArticleService:
 
     async def list_articles(self, filters: ArticleFilter) -> List[Dict]:
         """Lista artículos con filtros"""
+        try:
+            query = self._build_filter_query(filters)
 
-        query = self._build_filter_query(filters)
+            projection = {
+                "publication_info.title": 1,
+                "authors": 1,
+                "publication_info.dates.published": 1,
+                "publication_info.journal.name": 1,
+                "content.abstract.full_text": 1,
+                "keywords.all_keywords_normalized": 1,
+                "biological_entities.organisms": 1,
+                "identifiers": 1,
+                "metadata.quality_score": 1
+            }
 
-        # Proyección para optimizar respuesta
-        projection = {
-            "publication_info.title": 1,
-            "authors": 1,
-            "publication_info.dates.published": 1,
-            "publication_info.journal.name": 1,
-            "content.abstract.full_text": 1,
-            "keywords.all_keywords_normalized": 1,
-            "biological_entities.organisms": 1,
-            "identifiers": 1,
-            "metadata.quality_score": 1
-        }
+            cursor = self.articles.find(query, projection).skip(filters.skip).limit(filters.limit)
+            articles = await cursor.to_list(length=filters.limit)
 
-        cursor = self.articles.find(query, projection).skip(filters.skip).limit(filters.limit)
-        articles = await cursor.to_list(length=filters.limit)
+            # Validación: si la lista está vacía
+            if not articles:
+                print("ℹ️ No se encontraron artículos con los filtros aplicados.")
+                return []
 
-        return [self._format_article_summary(a) for a in articles]
+            formatted_articles = []
+            for a in articles:
+                if a:
+                    try:
+                        formatted_articles.append(self._format_article_summary(a))
+                    except Exception as e:
+                        print(f"⚠️ Error formateando artículo: {e}")
+                        continue
+            return formatted_articles
+
+        except Exception as e:
+            print("❌ Error en list_articles:", str(e))
+            traceback.print_exc()
+            raise e
 
     async def count_articles(self, filters: ArticleFilter) -> int:
         """Cuenta artículos que cumplen filtros"""
@@ -53,22 +99,26 @@ class ArticleService:
 
         article = None
 
-        # Intentar ObjectId
+        # Intentar ObjectId primero
         if ObjectId.is_valid(article_id):
             article = await self.articles.find_one({"_id": ObjectId(article_id)})
 
-            # Intentar otros identificadores
-            if not article:
-                article = await self.articles.find_one({
-                    "$or": [
-                        {"identifiers.pmcid": article_id},
-                        {"identifiers.pmid": article_id},
-                        {"identifiers.doi": article_id},
-                        {"identifiers.internal_id": article_id}
-                    ]
-                })
+        # Si no se encontró con ObjectId o no es ObjectId válido, buscar por otros identificadores
+        if not article:
+            article = await self.articles.find_one({
+                "$or": [
+                    {"identifiers.pmcid": article_id},
+                    {"identifiers.pmid": article_id},
+                    {"identifiers.doi": article_id},
+                    {"identifiers.internal_id": article_id}
+                ]
+            })
 
-            return article
+        # Serializar el documento para convertir ObjectId a string
+        if article:
+            article = serialize_mongo_document(article)
+
+        return article
 
     async def process_article(self, request: ProcessArticleRequest) -> Dict:
         """Procesa e ingesta un nuevo artículo"""
@@ -197,47 +247,141 @@ Provide a JSON response with:
     def _build_filter_query(self, filters: ArticleFilter) -> Dict:
         """Construye query de MongoDB desde filtros"""
         query = {}
+        or_conditions = []
 
+        # --- Organismos ---
         if filters.organisms:
-            query["biological_entities.organisms.scientific_name"] = {"$in": filters.organisms}
+            # Asegurar que sea una lista
+            organisms_list = filters.organisms if isinstance(filters.organisms, list) else [filters.organisms]
+            # Filtrar valores vacíos
+            organisms_list = [org for org in organisms_list if org]
+            
+            if organisms_list:
+                # Usar $or con regex para coincidencias parciales
+                or_conditions.append({
+                    "$or": [
+                        {"biological_entities.organisms.scientific_name": {"$regex": org, "$options": "i"}}
+                        for org in organisms_list
+                    ]
+                })
 
+        # --- Condiciones experimentales ---
         if filters.conditions:
-            query["experimental_details.conditions.name"] = {"$in": filters.conditions}
+            # Asegurar que sea una lista
+            conditions_list = filters.conditions if isinstance(filters.conditions, list) else [filters.conditions]
+            # Filtrar valores vacíos
+            conditions_list = [cond for cond in conditions_list if cond]
+            
+            if conditions_list:
+                # Usar $or con regex para coincidencias parciales
+                or_conditions.append({
+                    "$or": [
+                        {"experimental_details.conditions.name": {"$regex": cond, "$options": "i"}}
+                        for cond in conditions_list
+                    ]
+                })
 
+        # --- Rango de años ---
         if filters.year_start or filters.year_end:
             date_query = {}
-            if filters.year_start:
-                date_query["$gte"] = f"{filters.year_start}-01-01"
-            if filters.year_end:
-                date_query["$lte"] = f"{filters.year_end}-12-31"
-            query["publication_info.dates.published"] = date_query
+            try:
+                if filters.year_start:
+                    date_query["$gte"] = f"{filters.year_start}-01-01"
+                if filters.year_end:
+                    date_query["$lte"] = f"{filters.year_end}-12-31"
+                query["publication_info.dates.epub"] = date_query
+            except ValueError:
+                # En caso de valores de año inválidos
+                pass
 
+        # --- Journals (revistas científicas) ---
         if filters.journals:
-            query["publication_info.journal.name"] = {"$in": filters.journals}
+            # Asegurar que sea una lista
+            journals_list = filters.journals if isinstance(filters.journals, list) else [filters.journals]
+            # Filtrar valores vacíos
+            journals_list = [j for j in journals_list if j]
+            
+            if journals_list:
+                # Usar $or con regex para coincidencias parciales
+                or_conditions.append({
+                    "$or": [
+                        {"publication_info.journal.name": {"$regex": j, "$options": "i"}}
+                        for j in journals_list
+                    ]
+                })
 
+        # --- Misión espacial ---
         if filters.mission:
-            query["space_context.mission.name"] = filters.mission
+            # Busca coincidencias parciales (por ejemplo, "Bion" encuentra "Bion-M 1")
+            query["space_context.mission.name"] = {"$regex": filters.mission, "$options": "i"}
+
+        # Combinar todas las condiciones OR con AND
+        if or_conditions:
+            # Si hay múltiples grupos de condiciones OR, combinarlos con AND
+            for or_condition in or_conditions:
+                if "$or" in or_condition:
+                    # Si solo hay una condición en el $or, simplificarla
+                    if len(or_condition["$or"]) == 1:
+                        # Extraer la única condición
+                        single_condition = or_condition["$or"][0]
+                        for key, value in single_condition.items():
+                            query[key] = value
+                    else:
+                        # Añadir al query usando $and si ya hay otras condiciones
+                        if "$and" not in query and len(query) > 0:
+                            existing_conditions = [{k: v} for k, v in query.items()]
+                            query = {"$and": existing_conditions + [or_condition]}
+                        elif "$and" in query:
+                            query["$and"].append(or_condition)
+                        else:
+                            query.update(or_condition)
 
         return query
 
     def _format_article_summary(self, article: Dict) -> Dict:
-        """Formatea resumen de artículo"""
-        pub_info = article.get("publication_info", {})
+        """Formatea un resumen del artículo para la respuesta del endpoint."""
+        pub_info = article.get("publication_info") or {}
+        identifiers = article.get("identifiers") or {}
+        content = article.get("content") or {}
+        keywords = article.get("keywords") or {}
+        bio_entities = article.get("biological_entities") or {}
+        metadata = article.get("metadata") or {}
+
+        # Extraer campos con seguridad
+        published_date = (
+                (pub_info.get("dates") or {}).get("published") or ""
+        )
+        year = published_date[:4] if isinstance(published_date, str) else ""
+
+        abstract_text = (
+                (content.get("abstract") or {}).get("full_text") or ""
+        )
+        abstract_short = abstract_text[:300] + "..." if len(abstract_text) > 300 else abstract_text
+
+        authors = [
+            a.get("full_name", "") for a in (article.get("authors") or [])[:3]
+            if isinstance(a, dict)
+        ]
+
+        organisms = [
+            o.get("scientific_name", "")
+            for o in (bio_entities.get("organisms") or [])
+            if isinstance(o, dict)
+        ]
+
+        keywords_list = (keywords.get("all_keywords_normalized") or [])[:5]
 
         return {
             "id": str(article.get("_id")),
-            "pmcid": article.get("identifiers", {}).get("pmcid"),
+            "pmcid": identifiers.get("pmcid", ""),
             "title": pub_info.get("title", ""),
-            "authors": [a.get("full_name", "") for a in article.get("authors", [])[:3]],
-            "year": pub_info.get("dates", {}).get("published", "")[:4],
-            "journal": pub_info.get("journal", {}).get("name", ""),
-            "abstract": article.get("content", {}).get("abstract", {}).get("full_text", "")[:300],
-            "keywords": article.get("keywords", {}).get("all_keywords_normalized", [])[:5],
-            "organisms": [
-                o.get("scientific_name", "")
-                for o in article.get("biological_entities", {}).get("organisms", [])
-            ],
-            "quality_score": article.get("metadata", {}).get("quality_score", 0)
+            "authors": authors,
+            "year": year,
+            "journal": (pub_info.get("journal") or {}).get("name", ""),
+            "abstract": abstract_short,
+            "keywords": keywords_list,
+            "organisms": organisms,
+            "quality_score": metadata.get("quality_score", 0),
         }
 
     def _build_summary_prompt(self, article: Dict, summary_type: str) -> str:
