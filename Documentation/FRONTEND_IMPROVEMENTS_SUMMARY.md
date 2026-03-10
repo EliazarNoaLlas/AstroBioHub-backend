@@ -330,3 +330,4 @@ Para preguntas o issues:
 **Última actualización:** 07 de Octubre, 2025
 **Versión:** 2.0.0
 
+
